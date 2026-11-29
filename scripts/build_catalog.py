@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 import re
 import shutil
 from pathlib import Path
@@ -14,7 +15,27 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "documents"
 SITE = ROOT / "_site"
-BLOCK_TYPES = {"heading", "paragraph", "list", "quote", "code", "link", "separator", "diagram", "image", "table"}
+BLOCK_TYPES = {"heading", "paragraph", "list", "quote", "code", "link", "separator", "diagram", "image", "table", "callout", "chart"}
+
+
+def validate_metadata(meta: dict, location: str) -> None:
+    if not isinstance(meta, dict) or meta.keys() - {"date", "statut", "version", "sources"}:
+        raise ValueError(f"{location} : métadonnées invalides")
+    for key in ("date", "statut", "version"):
+        if key in meta and not (isinstance(meta[key], str) and meta[key]):
+            raise ValueError(f"{location} : {key} doit être un texte non vide")
+    if "date" in meta:
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", meta["date"]):
+            raise ValueError(f"{location} : date attendue au format AAAA-MM-JJ")
+        date.fromisoformat(meta["date"])
+    sources = meta.get("sources", [])
+    if not isinstance(sources, list):
+        raise ValueError(f"{location} : sources doit être une liste")
+    for source in sources:
+        if (not isinstance(source, dict) or source.keys() != {"title", "url"}
+                or not all(isinstance(value, str) and value for value in source.values())
+                or not source["url"].startswith("https://") or not urlparse(source["url"]).hostname):
+            raise ValueError(f"{location} : source attendue avec title et url HTTPS")
 
 
 def validate_table(block: dict, location: str) -> None:
@@ -86,11 +107,22 @@ def read_document(path: Path) -> dict[str, Any]:
 
     if "icon" in document:
         validate_image_source(document["icon"], f"{path.relative_to(ROOT)} : icon")
+    if "metadata" in document:
+        validate_metadata(document["metadata"], str(path))
     for index, block in enumerate(document["content"], start=1):
         location = f"{path.relative_to(ROOT)} : bloc {index}"
         if not isinstance(block, dict) or block.get("type") not in BLOCK_TYPES:
             raise ValueError(f"{location} : type attendu parmi {', '.join(sorted(BLOCK_TYPES))}")
         kind = block["type"]
+        if kind == "callout" and (block.keys() != {"type", "variant", "text"}
+                or block["variant"] not in ("fait", "hypothèse", "attention")
+                or not isinstance(block["text"], str) or not block["text"]):
+            raise ValueError(f"{location} : callout attendu avec variant et text")
+        if kind == "chart" and (block.keys() != {"type", "title", "spec"}
+                or not isinstance(block["title"], str) or not block["title"]
+                or not isinstance(block["spec"], dict)
+                or not block["spec"].keys() & {"mark", "layer", "facet", "repeat", "concat", "vconcat", "hconcat"}):
+            raise ValueError(f"{location} : graphique attendu avec title et spec Vega-Lite")
         if kind == "table":
             validate_table(block, location)
         if kind == "heading" and "icon" in block:

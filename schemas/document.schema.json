@@ -6,6 +6,19 @@
   "required": ["schemaVersion", "title", "description", "category", "content"],
   "properties": {
     "schemaVersion": { "const": 1 },
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "examples": [{ "date": "2026-11-29", "statut": "Brouillon", "version": "1.0",
+        "sources": [{ "title": "Documentation Vega-Lite", "url": "https://vega.github.io/vega-lite/" }] }],
+      "properties": {
+        "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "statut": { "$ref": "#/$defs/text" }, "version": { "$ref": "#/$defs/text" },
+        "sources": { "type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["title", "url"],
+          "properties": { "title": { "$ref": "#/$defs/text" }, "url": { "type": "string", "format": "uri", "pattern": "^https://" } }
+        } }
+      }
+    },
     "title": { "type": "string", "minLength": 1 },
     "icon": { "$ref": "#/$defs/imageSource" },
     "description": { "type": "string" },
@@ -16,6 +29,15 @@
       "minItems": 1,
       "items": {
         "oneOf": [
+          { "type": "object", "required": ["type", "variant", "text"], "additionalProperties": false,
+            "examples": [{ "type": "callout", "variant": "hypothèse", "text": "Cette tendance pourrait se poursuivre." }],
+            "properties": { "type": { "const": "callout" }, "variant": { "enum": ["fait", "hypothèse", "attention"] }, "text": { "$ref": "#/$defs/text" } } },
+          { "type": "object", "required": ["type", "title", "spec"], "additionalProperties": false,
+            "examples": [{ "type": "chart", "title": "Nombre de réponses par groupe", "spec": {
+              "data": { "values": [{ "groupe": "A", "réponses": 8 }, { "groupe": "B", "réponses": 12 }] },
+              "mark": "bar", "encoding": { "x": { "field": "groupe", "type": "nominal" }, "y": { "field": "réponses", "type": "quantitative" } }
+            } }],
+            "properties": { "type": { "const": "chart" }, "title": { "$ref": "#/$defs/text" }, "spec": { "$ref": "https://vega.github.io/schema/vega-lite/v5.json" } } },
           { "$ref": "#/$defs/diagram" },
           { "$ref": "#/$defs/image" },
           { "$ref": "#/$defs/table" },

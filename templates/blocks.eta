@@ -1,4 +1,14 @@
 <% it.blocks.forEach((block) => { %>
+  <% if (block.type === "callout") { %>
+    <aside class="alert alert-<%= {fait:"info", "hypothèse":"secondary", attention:"warning"}[block.variant] %> my-3">
+      <strong><%= block.variant[0].toUpperCase() + block.variant.slice(1) %></strong><p class="mb-0" style="white-space:pre-wrap"><%= block.text %></p>
+    </aside>
+  <% } %>
+  <% if (block.type === "chart") { %>
+    <figure class="my-4"><figcaption class="fw-semibold"><%= block.title %></figcaption>
+      <div x-data="vegaChart" data-spec="<%= JSON.stringify(block.spec) %>" role="img" aria-label="<%= block.title %>"></div>
+    </figure>
+  <% } %>
   <% if (block.type === "table") { %>
     <div class="table-responsive my-4">
       <table class="table table-bordered table-striped caption-top mb-0" style="white-space:pre-line">

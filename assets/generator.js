@@ -11,6 +11,23 @@ let downloadFormats;
 
 const safeText = (value) => String(value ?? "");
 
+function metadataBlocks(meta) {
+  if (!meta) return [];
+  const blocks = [];
+  const items = [["Date", meta.date], ["Statut", meta.statut], ["Version", meta.version]]
+    .filter(([, value]) => value).map(([label, value]) => label + " : " + value);
+  if (items.length) blocks.push({ type: "list", items });
+  if (meta.sources?.length) {
+    blocks.push({ type: "heading", level: 3, text: "Sources" });
+    for (const source of meta.sources) blocks.push({ type: "link", text: source.title, url: source.url });
+  }
+  return blocks.length ? [{ type: "heading", level: 2, text: "Métadonnées" }, ...blocks] : [];
+}
+
+function calloutLabel(block) {
+  return block.variant[0].toUpperCase() + block.variant.slice(1);
+}
+
 function usableContent(documentData, showDiagrams = false) {
   if (!documentData || documentData.schemaVersion !== 1 || !Array.isArray(documentData.content)) {
     throw new Error("Le document JSON n’a pas la version attendue.");
@@ -19,7 +36,7 @@ function usableContent(documentData, showDiagrams = false) {
     if (block.type === "diagram") return showDiagrams;
     return !(block.type === "heading" && block.level === 1
       && safeText(block.text).trim() === safeText(documentData.title).trim());
-  });
+  }).concat(metadataBlocks(documentData.metadata));
 }
 
 async function loadDocument(item) {
@@ -46,6 +63,8 @@ function markdownFor(documentData) {
   const chunks = [`# ${heading(documentData.title, titleIcon(documentData))}`, "", documentData.description || ""];
   for (const block of usableContent(documentData)) {
     if (block.type === "heading") chunks.push(`${"#".repeat(block.level)} ${heading(block.text, block.icon)}`);
+    else if (block.type === "callout") chunks.push(`> **${calloutLabel(block)}**`, ">", ...block.text.split(/\r?\n/).map(line => "> " + line));
+    else if (block.type === "chart") chunks.push(block.title, "", "```vega-lite", JSON.stringify(block.spec, null, 2), "```");
     else if (block.type === "image") {
       chunks.push(markdownImage(block.src, block.alt));
       if (block.caption) chunks.push("", block.caption);
@@ -94,7 +113,7 @@ async function loadTemplates() {
     return response.headers.get("content-type")?.includes("json") ? response.json() : response.text();
   };
   [bodyTemplate, pageTemplate, headerTemplate, footerTemplate, blocksTemplate, headerData, footerData, downloadFormats] = await Promise.all([
-    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=8"),
+    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=9"),
     read("data/header.json"), read("data/footer.json"), read("data/components/downloads.json?v=2"),
   ]);
   eta.loadTemplate("@body", bodyTemplate);
@@ -139,11 +158,17 @@ function wordTable(block) {
   return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${row(block.headers, true)}${block.rows.map(cells => row(cells, false)).join("")}</w:tbl>`;
 }
 
-function docxFor(documentData) {
+function docxFor(documentData, media = new Map()) {
   const paragraphs = [{ text: documentData.title, style: "Title" }];
   if (documentData.description) paragraphs.push({ text: documentData.description, style: "Subtitle" });
-  for (const block of usableContent(documentData)) {
+  for (const block of usableContent(documentData, true)) {
     if (block.type === "heading") paragraphs.push({ text: block.text, style: `Heading${block.level}` });
+    else if (media.has(block)) {
+      const picture = media.get(block);
+      paragraphs.push({ picture });
+      if (picture.caption) paragraphs.push({ text: picture.caption });
+    }
+    else if (block.type === "callout") paragraphs.push({ text: calloutLabel(block), style: "Heading3" }, { text: block.text });
     else if (block.type === "table") {
       if (block.caption) paragraphs.push({ text: block.caption });
       paragraphs.push(block);
@@ -157,6 +182,7 @@ function docxFor(documentData) {
     else if (block.type === "separator") paragraphs.push({ text: "────────────────────────" });
   }
   const body = paragraphs.map((paragraph) => {
+    if (paragraph.picture) return wordPicture(paragraph.picture);
     if (paragraph.type === "table") return wordTable(paragraph);
     const style = paragraph.style ? `<w:pPr><w:pStyle w:val="${paragraph.style}"/></w:pPr>` : "";
     const runs = safeText(paragraph.text).split("\n").map((line, index) => `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r>`).join("");
@@ -167,10 +193,13 @@ function docxFor(documentData) {
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
   const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
   return storedZip([
-    ["[Content_Types].xml", contentTypes],
+    ["[Content_Types].xml", contentTypes.replace("</Types>", '<Default Extension="jpg" ContentType="image/jpeg"/></Types>')],
     ["_rels/.rels", rootRels],
     ["word/document.xml", documentXml],
     ["word/styles.xml", stylesXml],
+    ["word/_rels/document.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      Array.from(media.values(), m => `<Relationship Id="img${m.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${m.id}.jpg"/>`).join("") + "</Relationships>"],
+    ...Array.from(media.values(), m => [`word/media/image${m.id}.jpg`, m.bytes]),
   ]);
 }
 
@@ -197,7 +226,7 @@ function storedZip(files) {
   let offset = 0;
   for (const [name, content] of files) {
     const nameBytes = encoder.encode(name);
-    const bytes = encoder.encode(content);
+    const bytes = content instanceof Uint8Array ? content : encoder.encode(content);
     const crc = crc32(bytes);
     const local = new Uint8Array(30 + nameBytes.length + bytes.length);
     const view = new DataView(local.buffer);
@@ -253,7 +282,7 @@ function wrapText(value, maxLength) {
   return result;
 }
 
-function pdfFor(documentData) {
+function pdfFor(documentData, media = new Map()) {
   const pages = [];
   let commands = [];
   let y = 785;
@@ -322,8 +351,23 @@ function pdfFor(documentData) {
 
   writeLine(documentData.title, "title");
   if (documentData.description) writeLine(documentData.description, "description");
-  for (const block of usableContent(documentData)) {
+  for (const block of usableContent(documentData, true)) {
     if (block.type === "heading") writeLine(block.text, `heading${block.level}`);
+    else if (media.has(block)) {
+      const picture = media.get(block);
+      const scale = Math.min(475 / picture.width, 640 / picture.height, 1);
+      const w = picture.width * scale, h = picture.height * scale;
+      if (y - h < 75) { finishPage(); beginPage(); }
+      y -= h;
+      const hex = Array.from(picture.bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      commands.push(`q ${w} 0 0 ${h} 58 ${y} cm\nBI /W ${picture.width} /H ${picture.height} /BPC 8 /CS /RGB /F [/AHx /DCT] ID\n${hex}>\nEI Q`);
+      y -= 16;
+      if (picture.caption) writeLine(picture.caption, "description");
+    }
+    else if (block.type === "callout") {
+      writeLine(calloutLabel(block), "heading3");
+      writeLine(block.text, "normal");
+    }
     else if (block.type === "table") writeTable(block);
     else if (block.type === "image" && (block.caption || block.alt)) writeLine(block.caption || block.alt, "normal");
     else if (block.type === "paragraph") writeLine(block.text, "normal");
@@ -407,12 +451,22 @@ async function pngFor(documentData) {
   }
 }
 
-function blobFor(documentData, format) {
+async function blobFor(documentData, format) {
+  if ((format === "html" || format === "png") && documentData.content.some(block => block.type === "chart")) {
+    const content = [];
+    for (const block of documentData.content) {
+      if (block.type === "chart") {
+        const image = await visualImage(block);
+        content.push({ type: "image", src: image.src, alt: block.title, caption: block.title });
+      } else content.push(block);
+    }
+    documentData = { ...documentData, content };
+  }
   if (format === "png") return pngFor(documentData);
   if (format === "md") return new Blob([markdownFor(documentData)], { type: "text/markdown;charset=utf-8" });
   if (format === "html") return new Blob([htmlFor(documentData)], { type: "text/html;charset=utf-8" });
-  if (format === "pdf") return pdfFor(documentData);
-  if (format === "docx") return docxFor(documentData);
+  if (format === "pdf") return pdfFor(documentData, await embeddedMedia(documentData));
+  if (format === "docx") return docxFor(documentData, await embeddedMedia(documentData));
   throw new Error("Format non reconnu.");
 }
 
