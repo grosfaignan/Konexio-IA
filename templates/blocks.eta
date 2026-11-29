@@ -1,4 +1,13 @@
 <% it.blocks.forEach((block) => { %>
+  <% if (block.type === "table") { %>
+    <div class="table-responsive my-4">
+      <table class="table table-bordered table-striped caption-top mb-0" style="white-space:pre-line">
+        <% if (block.caption) { %><caption><%= block.caption %></caption><% } %>
+        <thead><tr><% block.headers.forEach((header) => { %><th scope="col"><%= header %></th><% }) %></tr></thead>
+        <tbody><% block.rows.forEach((row) => { %><tr><% row.forEach((cell) => { %><td><%= cell %></td><% }) %></tr><% }) %></tbody>
+      </table>
+    </div>
+  <% } %>
   <% if (block.type === "diagram") { %>
     <figure class="my-4" x-data="diagram">
       <figcaption class="fw-semibold mb-2 d-flex align-items-center justify-content-between gap-2">

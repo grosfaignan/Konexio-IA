@@ -14,7 +14,20 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "documents"
 SITE = ROOT / "_site"
-BLOCK_TYPES = {"heading", "paragraph", "list", "quote", "code", "link", "separator", "diagram", "image"}
+BLOCK_TYPES = {"heading", "paragraph", "list", "quote", "code", "link", "separator", "diagram", "image", "table"}
+
+
+def validate_table(block: dict, location: str) -> None:
+    headers = block.get("headers")
+    if not isinstance(headers, list) or not headers or not all(isinstance(h, str) and h for h in headers):
+        raise ValueError(f"{location} : headers doit contenir au moins un en-tête de texte non vide")
+    if block.keys() - {"type", "headers", "rows", "caption"} or not isinstance(block.get("caption", ""), str):
+        raise ValueError(f"{location} : propriété de tableau inconnue ou légende invalide")
+    if not isinstance(block.get("rows"), list):
+        raise ValueError(f"{location} : rows doit être une liste de lignes")
+    for number, row in enumerate(block["rows"], 1):
+        if not isinstance(row, list) or len(row) != len(headers) or not all(isinstance(cell, str) for cell in row):
+            raise ValueError(f"{location} : ligne {number}, {len(headers)} cellules de texte attendues")
 
 
 def validate_image_source(value: Any, location: str) -> None:
@@ -78,6 +91,8 @@ def read_document(path: Path) -> dict[str, Any]:
         if not isinstance(block, dict) or block.get("type") not in BLOCK_TYPES:
             raise ValueError(f"{location} : type attendu parmi {', '.join(sorted(BLOCK_TYPES))}")
         kind = block["type"]
+        if kind == "table":
+            validate_table(block, location)
         if kind == "heading" and "icon" in block:
             validate_image_source(block["icon"], location)
         if kind == "image":

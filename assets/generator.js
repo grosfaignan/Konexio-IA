@@ -50,6 +50,12 @@ function markdownFor(documentData) {
       chunks.push(markdownImage(block.src, block.alt));
       if (block.caption) chunks.push("", block.caption);
     }
+    else if (block.type === "table") {
+      const row = cells => "| " + cells.map(cell => xmlEscape(cell).replace(/\|/g, "&#124;").replace(/\r?\n/g, "<br>")).join(" | ") + " |";
+      if (block.caption) chunks.push(block.caption, "");
+      chunks.push(row(block.headers), row(block.headers.map(() => "---")));
+      for (const cells of block.rows) chunks.push(row(cells));
+    }
     else if (block.type === "paragraph") chunks.push(block.text);
     else if (block.type === "link") chunks.push(`[${block.text}](${block.url})`);
     else if (block.type === "quote") chunks.push(...safeText(block.text).split("\n").map((line) => `> ${line}`));
@@ -88,7 +94,7 @@ async function loadTemplates() {
     return response.headers.get("content-type")?.includes("json") ? response.json() : response.text();
   };
   [bodyTemplate, pageTemplate, headerTemplate, footerTemplate, blocksTemplate, headerData, footerData, downloadFormats] = await Promise.all([
-    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=7"),
+    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=8"),
     read("data/header.json"), read("data/footer.json"), read("data/components/downloads.json?v=2"),
   ]);
   eta.loadTemplate("@body", bodyTemplate);
@@ -118,11 +124,30 @@ function xmlEscape(value) {
   return safeText(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]);
 }
 
+function wordTable(block) {
+  const width = Math.floor(9638 / block.headers.length);
+  const borders = ["top", "left", "bottom", "right", "insideH", "insideV"]
+    .map(side => `<w:${side} w:val="single" w:sz="4" w:color="AAAAAA"/>`).join("");
+  const grid = block.headers.map(() => `<w:gridCol w:w="${width}"/>`).join("");
+  function row(cells, header) {
+    const contents = cells.map(cell => {
+      const lines = cell.split(/\r?\n/).map(line => `<w:t xml:space="preserve">${xmlEscape(line)}</w:t>`).join("<w:br/>");
+      return `<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="${width}"/></w:tcPr><w:p><w:r>${header ? "<w:rPr><w:b/></w:rPr>" : ""}${lines}</w:r></w:p></w:tc>`;
+    }).join("");
+    return `<w:tr>${header ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${contents}</w:tr>`;
+  }
+  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${row(block.headers, true)}${block.rows.map(cells => row(cells, false)).join("")}</w:tbl>`;
+}
+
 function docxFor(documentData) {
   const paragraphs = [{ text: documentData.title, style: "Title" }];
   if (documentData.description) paragraphs.push({ text: documentData.description, style: "Subtitle" });
   for (const block of usableContent(documentData)) {
     if (block.type === "heading") paragraphs.push({ text: block.text, style: `Heading${block.level}` });
+    else if (block.type === "table") {
+      if (block.caption) paragraphs.push({ text: block.caption });
+      paragraphs.push(block);
+    }
     else if (block.type === "image" && (block.caption || block.alt)) paragraphs.push({ text: block.caption || block.alt });
     else if (block.type === "paragraph") paragraphs.push({ text: block.text });
     else if (block.type === "link") paragraphs.push({ text: `${block.text}: ${block.url}` });
@@ -132,6 +157,7 @@ function docxFor(documentData) {
     else if (block.type === "separator") paragraphs.push({ text: "────────────────────────" });
   }
   const body = paragraphs.map((paragraph) => {
+    if (paragraph.type === "table") return wordTable(paragraph);
     const style = paragraph.style ? `<w:pPr><w:pStyle w:val="${paragraph.style}"/></w:pPr>` : "";
     const runs = safeText(paragraph.text).split("\n").map((line, index) => `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r>`).join("");
     return `<w:p>${style}${runs}</w:p>`;
@@ -248,10 +274,57 @@ function pdfFor(documentData) {
     y -= style === "normal" || style === "description" ? 5 : 8;
   };
 
+  function writeTable(table) {
+    if (table.caption) writeLine(table.caption, "heading3");
+    // A4 portrait: split very wide tables into bands to keep the text readable.
+    for (let start = 0; start < table.headers.length; start += 6) {
+      const columns = Math.min(6, table.headers.length - start);
+      const width = 475 / columns;
+      const maxChars = Math.floor((width - 8) / 5.4); // 9 pt Courier
+      function cellLines(row) {
+        return row.slice(start, start + columns).map(cell =>
+          wrapText(cell, maxChars).flatMap(line => line.match(new RegExp(`.{1,${maxChars}}`, "gu")) || [""])
+        );
+      }
+      const header = cellLines(table.headers);
+      function draw(lines, offset, count, isHeader) {
+        const height = count * 12 + 6;
+        lines.forEach((cell, column) => {
+          const x = 58 + column * width;
+          const rect = `${x} ${y - height} ${width} ${height} re`;
+          if (isHeader) commands.push(`q 0.92 g ${rect} f Q`);
+          commands.push(`q 0.7 G 0.5 w ${rect} S Q`);
+          cell.slice(offset, offset + count).forEach((line, i) =>
+            commands.push(`BT /F4 9 Tf ${x + 4} ${y - 12 - i * 12} Td ${pdfLiteral(line)} Tj ET`)
+          );
+        });
+        y -= height;
+      }
+      const headerHeight = Math.max(...header.map(cell => cell.length));
+      function writeRow(lines, isHeader) {
+        const length = Math.max(...lines.map(cell => cell.length));
+        for (let offset = 0; offset < length;) {
+          if (y < 76) {
+            finishPage();
+            beginPage();
+            if (!isHeader && headerHeight <= 56) draw(header, 0, headerHeight, true);
+          }
+          const count = Math.min(length - offset, Math.floor((y - 56) / 12));
+          draw(lines, offset, count, isHeader);
+          offset += count;
+        }
+      }
+      writeRow(header, true);
+      for (const row of table.rows) writeRow(cellLines(row), false);
+      y -= 8;
+    }
+  }
+
   writeLine(documentData.title, "title");
   if (documentData.description) writeLine(documentData.description, "description");
   for (const block of usableContent(documentData)) {
     if (block.type === "heading") writeLine(block.text, `heading${block.level}`);
+    else if (block.type === "table") writeTable(block);
     else if (block.type === "image" && (block.caption || block.alt)) writeLine(block.caption || block.alt, "normal");
     else if (block.type === "paragraph") writeLine(block.text, "normal");
     else if (block.type === "link") writeLine(`${block.text}: ${block.url}`, "normal");
@@ -300,6 +373,9 @@ async function pngFor(documentData) {
   stage.setAttribute("aria-hidden", "true");
   stage.inert = true;
   stage.style.cssText = "position:absolute;top:0;left:-10000px;width:840px";
+  for (const block of documentData.content) {
+    if (block.type === "table") stage.style.width = Math.max(parseFloat(stage.style.width), block.headers.length * 110 + 48) + "px";
+  }
   const page = document.createElement("article");
   page.className = "support-png p-4 bg-white text-dark";
   page.innerHTML = htmlFor(documentData, "@body");
@@ -322,7 +398,7 @@ async function pngFor(documentData) {
         graph.destroy();
       }
     }
-    const pixelRatio = Math.min(2, 16000 / page.scrollHeight);
+    const pixelRatio = Math.min(2, 16000 / Math.max(page.scrollHeight, page.scrollWidth));
     const blob = await toBlob(page, { pixelRatio, backgroundColor: "#ffffff", skipFonts: true });
     if (!blob?.size) throw new Error("Impossible de créer l’image du support.");
     return blob;
