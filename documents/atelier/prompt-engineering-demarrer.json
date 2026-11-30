@@ -3,7 +3,7 @@
   "metadata": {
     "date": "2026-11-30",
     "statut": "Brouillon",
-    "version": "2.0",
+    "version": "2.1",
     "sources": [
       {
         "title": "[1] OpenAI — Bonnes pratiques pour formuler des prompts",
@@ -66,14 +66,35 @@
     {
       "type": "table",
       "caption": "Parcours de la présentation",
-      "headers": ["Temps", "Étape"],
+      "headers": [
+        "Temps",
+        "Étape"
+      ],
       "rows": [
-        ["0–3 min", "Comparer une demande vague avec une demande précisée"],
-        ["3–8 min", "Expliquer ce qu’est un prompt et identifier les erreurs fréquentes"],
-        ["8–14 min", "Présenter les bonnes pratiques et le canevas"],
-        ["14–22 min", "Démonstration guidée de Prompt Linter"],
-        ["22–28 min", "Activité en binômes : améliorer un prompt complexe"],
-        ["28–30 min", "Bilan : vérifier la réponse, pas seulement le prompt"]
+        [
+          "0–3 min",
+          "Comparer une demande vague avec une demande précisée"
+        ],
+        [
+          "3–8 min",
+          "Expliquer ce qu’est un prompt et identifier les erreurs fréquentes"
+        ],
+        [
+          "8–14 min",
+          "Présenter les bonnes pratiques et le canevas"
+        ],
+        [
+          "14–22 min",
+          "Démonstration guidée de Prompt Linter"
+        ],
+        [
+          "22–28 min",
+          "Activité en binômes : améliorer un prompt complexe"
+        ],
+        [
+          "28–30 min",
+          "Bilan : vérifier la réponse, pas seulement le prompt"
+        ]
       ]
     },
     {
@@ -102,17 +123,57 @@
     {
       "type": "table",
       "caption": "Erreurs fréquentes et corrections possibles",
-      "headers": ["Erreur", "Pourquoi ça gêne", "À la place"],
+      "headers": [
+        "Erreur",
+        "Pourquoi ça gêne",
+        "À la place"
+      ],
       "rows": [
-        ["Demander quelque chose de trop vague : « Fais un exposé. »", "Le sujet, le public et le contenu sont à deviner.", "Préciser le sujet, le public et le but."],
-        ["Oublier les notions obligatoires.", "La réponse peut respecter le format tout en oubliant un point essentiel.", "Énumérer les éléments à traiter et les critères de réussite."],
-        ["Donner des consignes incompatibles : « Réponds en une phrase et explique chaque étape en détail. »", "Le modèle ne peut pas respecter les deux demandes en même temps.", "Choisir une priorité ou séparer les étapes."],
-        ["Croire que le modèle connaît les consignes du cours ou le contenu d’un document privé.", "Il ne connaît pas les attentes particulières du cours ni le document si on ne les fournit pas.", "Fournir le texte ou les critères utiles."],
-        ["Ajouter des rôles ou des phrases magiques sans besoin.", "La formule ne remplace pas une tâche claire ni des critères.", "Écrire simplement ce que le modèle doit faire."],
-        ["Dire « n’hallucine pas » sans préciser la conduite attendue.", "Cette phrase ne vérifie pas les faits et ne crée pas de sources.", "Demander de signaler les éléments manquants et de ne pas inventer."],
-        ["Croire qu’un score élevé ou une belle réponse prouve que tout est juste.", "La forme et la confiance ne sont pas des preuves.", "Vérifier les points importants avec des sources fiables."],
-        ["Coller des mots de passe, coordonnées ou informations personnelles.", "Le texte peut être transmis au service utilisé.", "Remplacer les données réelles par des exemples fictifs."],
-        ["Ajouter un exemple choisi au hasard.", "L’exemple peut orienter le contenu ou le style de la réponse.", "Choisir un exemple pertinent, équilibré et proche du besoin. [5, 6, 7]"]
+        [
+          "Demander quelque chose de trop vague : « Fais un exposé. »",
+          "Le sujet, le public et le contenu sont à deviner.",
+          "Préciser le sujet, le public et le but."
+        ],
+        [
+          "Oublier les notions obligatoires.",
+          "La réponse peut respecter le format tout en oubliant un point essentiel.",
+          "Énumérer les éléments à traiter et les critères de réussite."
+        ],
+        [
+          "Donner des consignes incompatibles : « Réponds en une phrase et explique chaque étape en détail. »",
+          "Le modèle ne peut pas respecter les deux demandes en même temps.",
+          "Choisir une priorité ou séparer les étapes."
+        ],
+        [
+          "Croire que le modèle connaît les consignes du cours ou le contenu d’un document privé.",
+          "Il ne connaît pas les attentes particulières du cours ni le document si on ne les fournit pas.",
+          "Fournir le texte ou les critères utiles."
+        ],
+        [
+          "Ajouter des rôles ou des phrases magiques sans besoin.",
+          "La formule ne remplace pas une tâche claire ni des critères.",
+          "Écrire simplement ce que le modèle doit faire."
+        ],
+        [
+          "Dire « n’hallucine pas » sans préciser la conduite attendue.",
+          "Cette phrase ne vérifie pas les faits et ne crée pas de sources.",
+          "Demander de signaler les éléments manquants et de ne pas inventer."
+        ],
+        [
+          "Croire qu’un score élevé ou une belle réponse prouve que tout est juste.",
+          "La forme et la confiance ne sont pas des preuves.",
+          "Vérifier les points importants avec des sources fiables."
+        ],
+        [
+          "Coller des mots de passe, coordonnées ou informations personnelles.",
+          "Le texte peut être transmis au service utilisé.",
+          "Remplacer les données réelles par des exemples fictifs."
+        ],
+        [
+          "Ajouter un exemple choisi au hasard.",
+          "L’exemple peut orienter le contenu ou le style de la réponse.",
+          "Choisir un exemple pertinent, équilibré et proche du besoin. [5, 6, 7]"
+        ]
       ]
     },
     {
@@ -146,11 +207,20 @@
     },
     {
       "type": "code",
-      "text": "Demande vague :\nParle-moi de l’intelligence artificielle.\n\nDemande précisée :\nContexte : je prépare un exposé pour ma classe de seconde.\nTâche : explique simplement ce qu’est l’intelligence artificielle générative.\nContenu attendu : donne une définition, explique en une phrase comment elle produit une réponse, donne deux exemples d’usage et une limite importante.\nFormat : un titre et quatre puces, 150 mots maximum.\nPrécaution : si tu n’es pas sûr d’un fait, indique-le. N’invente ni chiffre ni source."
+      "text": "Demande vague :\nParle-moi de l’intelligence artificielle.\n\nPrompt pour un exposé de seconde :\nContexte : je prépare un exposé oral de trois minutes pour une classe de seconde qui découvre l’IA générative.\nTâche : explique ce qu’est l’IA générative et comment un modèle de langage produit du texte.\nNotions indispensables : distingue l’IA en général de l’IA générative; explique que le modèle apprend des régularités dans des exemples puis génère le texte progressivement en prédisant les prochains éléments; précise qu’il ne pense pas et ne vérifie pas automatiquement ses affirmations comme une personne; donne deux usages quotidiens et deux limites concrètes (réponse plausible mais fausse, connaissances incomplètes ou dépassées). Termine par un conseil de vérification.\nFormat : texte clair avec un titre et cinq petits paragraphes, entre 220 et 280 mots. Garde toutes les notions indispensables même si tu dois raccourcir les exemples.\nPrécaution : n’invente pas de chiffres ni de sources; si tu ne peux pas expliquer un point correctement, signale-le."
     },
     {
       "type": "paragraph",
-      "text": "Demandez aux élèves : « Qu’est-ce qui a été ajouté ? Qu’est-ce qui pourrait encore manquer pour notre exposé ? » Soulignez que l’élève ou le professeur doit définir les notions essentielles : l’outil ne peut pas deviner le programme du cours."
+      "text": "Comparez les deux consignes : la première laisse au modèle le choix des angles; la seconde indique les notions qui ne doivent pas disparaître. Demandez : « La réponse peut-elle respecter le format tout en oubliant une idée importante ? Comment le prompt le prévient-il ? »"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Comparaison observée sur ChatGPT sans connexion"
+    },
+    {
+      "type": "paragraph",
+      "text": "Test ponctuel réalisé le 30 novembre 2026 dans deux conversations distinctes, sans connexion. À « Parle-moi de l’intelligence artificielle », ChatGPT a fourni un panorama très large (définition, types, fonctionnement, domaines, avantages et risques, avenir), mais long, peu ciblé et sans sources. Le prompt structuré initial (150 mots, quatre éléments) a respecté le format et la liste demandée, mais a expliqué le fonctionnement en une phrase très générale : il ne demandait ni la distinction entre IA et IA générative, ni les étapes de génération, ni plusieurs limites. Le prompt révisé a mieux couvert ces notions, car il les nomme explicitement et prévoit une longueur suffisante. Conclusion pédagogique : un prompt précis peut aussi restreindre la réponse; il faut donc préciser les notions essentielles et contrôler leur présence après génération. Les réponses varient selon le modèle et la session."
     },
     {
       "type": "heading",
