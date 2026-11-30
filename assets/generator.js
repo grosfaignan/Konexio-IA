@@ -25,7 +25,7 @@ function metadataBlocks(meta) {
 }
 
 function calloutLabel(block) {
-  return block.variant[0].toUpperCase() + block.variant.slice(1);
+  return block.variant === "danger" ? "À NE PAS SUIVRE" : block.variant[0].toUpperCase() + block.variant.slice(1);
 }
 
 function usableContent(documentData, showDiagrams = false) {
@@ -115,7 +115,7 @@ async function loadTemplates() {
     return response.headers.get("content-type")?.includes("json") ? response.json() : response.text();
   };
   [bodyTemplate, pageTemplate, headerTemplate, footerTemplate, blocksTemplate, headerData, footerData, downloadFormats] = await Promise.all([
-    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=10"),
+    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=11"),
     read("data/header.json"), read("data/footer.json"), read("data/components/downloads.json?v=2"),
   ]);
   eta.loadTemplate("@body", bodyTemplate);
