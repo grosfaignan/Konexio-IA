@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 225" width="1200" height="225" role="img" aria-labelledby="title">
+  <title id="title">Le trajet des données dans un chatbot web</title>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+  <rect width="1200" height="225" rx="18" fill="#F1F5F9"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="26" y="43" fill="#0F172A" font-size="26" font-weight="700">Le trajet des données dans un chatbot web</text>
+    <g stroke="#475569" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M185 117h32"/>
+      <path d="M382 117h32"/>
+      <path d="M579 117h32"/>
+      <path d="M776 117h32"/>
+      <path d="M973 117h32"/>
+    </g>
+    <g transform="translate(24 70)" fill="#FFFFFF" text-anchor="middle">
+      <rect width="158" height="94" rx="14" fill="#164E63"/>
+      <text x="79" y="31" font-size="13" font-weight="650">NAVIGATEUR</text>
+      <text x="79" y="63" font-size="17" font-weight="700">Message saisi</text>
+    </g>
+    <g transform="translate(221 70)" fill="#FFFFFF" text-anchor="middle">
+      <rect width="158" height="94" rx="14" fill="#5B21B6"/>
+      <text x="79" y="31" font-size="13" font-weight="650">SERVEUR</text>
+      <text x="79" y="63" font-size="17" font-weight="700">Contexte préparé</text>
+    </g>
+    <g transform="translate(418 70)" fill="#FFFFFF" text-anchor="middle">
+      <rect width="158" height="94" rx="14" fill="#166534"/>
+      <text x="79" y="31" font-size="13" font-weight="650">SERVICE MODÈLE</text>
+      <text x="79" y="63" font-size="17" font-weight="700">Texte → tokens</text>
+    </g>
+    <g transform="translate(615 70)" fill="#FFFFFF" text-anchor="middle">
+      <rect width="158" height="94" rx="14" fill="#166534"/>
+      <text x="79" y="31" font-size="13" font-weight="650">SERVICE MODÈLE</text>
+      <text x="79" y="63" font-size="17" font-weight="700">Tokens générés</text>
+    </g>
+    <g transform="translate(812 70)" fill="#FFFFFF" text-anchor="middle">
+      <rect width="158" height="94" rx="14" fill="#166534"/>
+      <text x="79" y="31" font-size="13" font-weight="650">SERVICE MODÈLE</text>
+      <text x="79" y="63" font-size="17" font-weight="700">Tokens → texte</text>
+    </g>
+    <g transform="translate(1009 70)" fill="#FFFFFF" text-anchor="middle">
+      <rect width="158" height="94" rx="14" fill="#164E63"/>
+      <text x="79" y="31" font-size="13" font-weight="650">NAVIGATEUR</text>
+      <text x="79" y="63" font-size="17" font-weight="700">Réponse affichée</text>
+    </g>
+    <text x="201" y="199" text-anchor="middle" fill="#334155" font-size="16">Requête HTTP</text>
+    <text x="987" y="199" text-anchor="middle" fill="#334155" font-size="16">Réponse HTTP relayée par le serveur</text>
+  </g>
+</svg>

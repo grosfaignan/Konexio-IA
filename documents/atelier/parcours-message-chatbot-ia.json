@@ -3,7 +3,7 @@
   "metadata": {
     "date": "2026-11-30",
     "statut": "Brouillon",
-    "version": "1.0",
+    "version": "1.1",
     "sources": [
       {
         "title": "[1] AI SDK — Chatbot",
@@ -49,73 +49,10 @@
       "text": "On suit un chatbot web textuel dont le modèle est hébergé côté serveur. Le parcours illustre cette architecture, à partir d’un exemple d’application documenté. [1–6]"
     },
     {
-      "type": "diagram",
-      "title": "Le trajet des données dans un chatbot web",
-      "nodes": [
-        {
-          "id": "saisie",
-          "label": "Navigateur · message saisi",
-          "reference": "[1] AI SDK — Chatbot",
-          "url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot"
-        },
-        {
-          "id": "serveur",
-          "label": "Serveur · contexte préparé",
-          "reference": "[2] AI SDK — Référence de streamText",
-          "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text"
-        },
-        {
-          "id": "encodage",
-          "label": "Encodeur · identifiants des tokens",
-          "reference": "[3] Hugging Face Transformers — Tokenizer",
-          "url": "https://huggingface.co/docs/transformers/main_classes/tokenizer"
-        },
-        {
-          "id": "modele",
-          "label": "Modèle · génération des tokens",
-          "reference": "[4] Hugging Face Transformers — Génération de texte",
-          "url": "https://huggingface.co/docs/transformers/main/llm_tutorial"
-        },
-        {
-          "id": "decodage",
-          "label": "Décodeur · retour au texte",
-          "reference": "[3] Hugging Face Transformers — Tokenizer",
-          "url": "https://huggingface.co/docs/transformers/main_classes/tokenizer"
-        },
-        {
-          "id": "affichage",
-          "label": "Navigateur · réponse affichée",
-          "reference": "[1] AI SDK — Chatbot",
-          "url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot"
-        }
-      ],
-      "edges": [
-        {
-          "from": "saisie",
-          "to": "serveur",
-          "label": "Requête HTTP"
-        },
-        {
-          "from": "serveur",
-          "to": "encodage",
-          "label": "Entrée du modèle"
-        },
-        {
-          "from": "encodage",
-          "to": "modele",
-          "label": "Identifiants d’entrée"
-        },
-        {
-          "from": "modele",
-          "to": "decodage",
-          "label": "Identifiants générés"
-        },
-        {
-          "from": "decodage",
-          "to": "affichage",
-          "label": "Réponse HTTP relayée par le serveur"
-        }
-      ]
+      "type": "image",
+      "src": "assets/parcours-message-chatbot-ia.svg",
+      "alt": "De gauche à droite, le navigateur envoie le message au serveur, qui prépare le contexte. Le service du modèle encode le texte en tokens, génère les tokens de réponse puis les décode en texte. Le serveur relaie le texte au navigateur.",
+      "caption": "Bleu pour le navigateur, violet pour le serveur de l’application et vert pour le service du modèle. [1–6]"
     },
     {
       "type": "heading",
@@ -124,7 +61,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Quand vous cliquez sur « Envoyer », le navigateur transmet le message au serveur dans une requête HTTP. Le serveur prépare les messages à transmettre au modèle. Il peut joindre des échanges précédents et une consigne qui guide la réponse. [1, 2]"
+      "text": "Quand vous cliquez sur « Envoyer », le navigateur transmet le message au serveur. Dans l’exemple documenté, il utilise une requête HTTP POST dont le corps contient les messages au format JSON. Le serveur prépare le contexte pour le modèle. Il peut joindre des échanges précédents et une consigne qui guide la réponse. [1, 2]"
     },
     {
       "type": "heading",
@@ -137,7 +74,7 @@
     },
     {
       "type": "paragraph",
-      "text": "À chaque étape, le modèle attribue un score aux tokens possibles pour la suite. La stratégie de génération choisit le prochain token, par exemple le plus probable. Le token choisi rejoint la suite et sert à calculer le suivant. La boucle s’arrête selon un critère prévu, par exemple lorsqu’un token spécial de fin est produit. [4, 5]"
+      "text": "À chaque étape, le modèle s’appuie sur l’entrée et les tokens déjà générés pour calculer un score pour chaque token possible. La stratégie de génération peut retenir le token le plus probable ou en tirer un selon les probabilités. Le token choisi rejoint la suite et sert à calculer le suivant. La génération peut s’arrêter lorsqu’un token spécial de fin est produit. [4, 5]"
     },
     {
       "type": "heading",
@@ -146,7 +83,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Le tokenizer reconvertit les identifiants générés en texte. Le serveur peut renvoyer le texte complet une fois la génération terminée. En streaming, il envoie des fragments au fil de la génération et l’interface complète la réponse à mesure qu’elle les reçoit. [1, 3, 6]"
+      "text": "Le tokenizer reconvertit les identifiants générés en texte. Le serveur peut renvoyer le texte complet après la génération. En streaming, le navigateur lit la réponse HTTP au fur et à mesure de sa réception et ajoute les fragments de texte à la réponse affichée. [1, 3, 6]"
     },
     {
       "type": "callout",
