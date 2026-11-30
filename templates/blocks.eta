@@ -1,7 +1,7 @@
 <% it.blocks.forEach((block) => { %>
   <% if (block.type === "callout") { %>
-    <aside class="alert alert-<%= {fait:"info", "hypothèse":"secondary", attention:"warning"}[block.variant] %> my-3">
-      <strong><%= block.variant[0].toUpperCase() + block.variant.slice(1) %></strong><p class="mb-0" style="white-space:pre-wrap"><%= block.text %></p>
+    <aside class="alert alert-<%= {fait:"info", "hypothèse":"secondary", attention:"warning", danger:"danger"}[block.variant] %> my-3">
+      <strong><%= block.variant === "danger" ? "À NE PAS SUIVRE" : block.variant[0].toUpperCase() + block.variant.slice(1) %></strong><p class="mb-0" style="white-space:pre-wrap"><%= block.text %></p>
     </aside>
   <% } %>
   <% if (block.type === "chart") { %>
@@ -48,3 +48,4 @@
   <% } %>
   <% if (block.type === "separator") { %><hr class="my-4"><% } %>
 <% }) %>
+
