@@ -115,7 +115,7 @@ def read_document(path: Path) -> dict[str, Any]:
             raise ValueError(f"{location} : type attendu parmi {', '.join(sorted(BLOCK_TYPES))}")
         kind = block["type"]
         if kind == "callout" and (block.keys() != {"type", "variant", "text"}
-                or block["variant"] not in ("fait", "hypothèse", "attention")
+                or block["variant"] not in ("fait", "hypothèse", "attention", "danger")
                 or not isinstance(block["text"], str) or not block["text"]):
             raise ValueError(f"{location} : callout attendu avec variant et text")
         if kind == "chart" and (block.keys() != {"type", "title", "spec"}
@@ -210,4 +210,5 @@ def build() -> None:
 
 if __name__ == "__main__":
     build()
+
 
