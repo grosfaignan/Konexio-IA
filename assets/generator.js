@@ -41,7 +41,9 @@ function usableContent(documentData, showDiagrams = false) {
 
 async function loadDocument(item) {
   if (documentCache.has(item.id)) return documentCache.get(item.id);
-  const response = await fetch(new URL(item.source, document.baseURI));
+  const sourceUrl = new URL(item.source, document.baseURI);
+  sourceUrl.searchParams.set("_", Date.now().toString());
+  const response = await fetch(sourceUrl, { cache: "no-store" });
   if (!response.ok) throw new Error(`La source JSON n’a pas pu être chargée (${response.status}).`);
   const documentData = await response.json();
   usableContent(documentData);
@@ -574,4 +576,5 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 });
+
 
