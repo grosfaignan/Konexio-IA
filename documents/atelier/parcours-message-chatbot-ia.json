@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "date": "2026-11-30",
+    "statut": "Brouillon",
+    "version": "1.0",
+    "sources": [
+      {
+        "title": "[1] AI SDK — Chatbot",
+        "url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot"
+      },
+      {
+        "title": "[2] AI SDK — Référence de streamText",
+        "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text"
+      },
+      {
+        "title": "[3] Hugging Face Transformers — Tokenizer",
+        "url": "https://huggingface.co/docs/transformers/main_classes/tokenizer"
+      },
+      {
+        "title": "[4] Hugging Face Transformers — Génération de texte",
+        "url": "https://huggingface.co/docs/transformers/main/llm_tutorial"
+      },
+      {
+        "title": "[5] Hugging Face Transformers — Critères d’arrêt",
+        "url": "https://huggingface.co/docs/transformers/main/en/internal/generation_utils"
+      },
+      {
+        "title": "[6] AI SDK — Générer et transmettre du texte",
+        "url": "https://ai-sdk.dev/docs/ai-sdk-core/generating-text"
+      }
+    ]
+  },
+  "title": "Du message saisi à la réponse d’un chatbot IA",
+  "description": "Introduction de 20 minutes pour suivre le trajet du texte entre le navigateur, le serveur et un modèle de langage.",
+  "category": "Intelligence artificielle",
+  "filename": "parcours-message-chatbot-ia",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Objectif de la séance. À la fin, vous pourrez suivre un message du clic sur « Envoyer » jusqu’au texte affiché et expliquer à quoi servent les tokens et le streaming."
+    },
+    {
+      "type": "paragraph",
+      "text": "Déroulé proposé sur 20 minutes. Comptez 5 minutes pour l’envoi du message, 8 minutes pour le passage dans le modèle, 4 minutes pour le retour du texte et 3 minutes pour l’exercice."
+    },
+    {
+      "type": "paragraph",
+      "text": "On suit un chatbot web textuel dont le modèle est hébergé côté serveur. Le parcours illustre cette architecture, à partir d’un exemple d’application documenté. [1–6]"
+    },
+    {
+      "type": "diagram",
+      "title": "Le trajet des données dans un chatbot web",
+      "nodes": [
+        {
+          "id": "saisie",
+          "label": "Navigateur · message saisi",
+          "reference": "[1] AI SDK — Chatbot",
+          "url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot"
+        },
+        {
+          "id": "serveur",
+          "label": "Serveur · contexte préparé",
+          "reference": "[2] AI SDK — Référence de streamText",
+          "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text"
+        },
+        {
+          "id": "encodage",
+          "label": "Encodeur · identifiants des tokens",
+          "reference": "[3] Hugging Face Transformers — Tokenizer",
+          "url": "https://huggingface.co/docs/transformers/main_classes/tokenizer"
+        },
+        {
+          "id": "modele",
+          "label": "Modèle · génération des tokens",
+          "reference": "[4] Hugging Face Transformers — Génération de texte",
+          "url": "https://huggingface.co/docs/transformers/main/llm_tutorial"
+        },
+        {
+          "id": "decodage",
+          "label": "Décodeur · retour au texte",
+          "reference": "[3] Hugging Face Transformers — Tokenizer",
+          "url": "https://huggingface.co/docs/transformers/main_classes/tokenizer"
+        },
+        {
+          "id": "affichage",
+          "label": "Navigateur · réponse affichée",
+          "reference": "[1] AI SDK — Chatbot",
+          "url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot"
+        }
+      ],
+      "edges": [
+        {
+          "from": "saisie",
+          "to": "serveur",
+          "label": "Requête HTTP"
+        },
+        {
+          "from": "serveur",
+          "to": "encodage",
+          "label": "Entrée du modèle"
+        },
+        {
+          "from": "encodage",
+          "to": "modele",
+          "label": "Identifiants d’entrée"
+        },
+        {
+          "from": "modele",
+          "to": "decodage",
+          "label": "Identifiants générés"
+        },
+        {
+          "from": "decodage",
+          "to": "affichage",
+          "label": "Réponse HTTP relayée par le serveur"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1. Le navigateur envoie le message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand vous cliquez sur « Envoyer », le navigateur transmet le message au serveur dans une requête HTTP. Le serveur prépare les messages à transmettre au modèle. Il peut joindre des échanges précédents et une consigne qui guide la réponse. [1, 2]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2. Le modèle produit une suite de tokens"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le tokenizer découpe l’entrée en unités appelées tokens, par exemple un mot, un morceau de mot ou un signe de ponctuation. Chaque token est représenté par un identifiant numérique. Le modèle reçoit cette suite d’identifiants. [3, 4]"
+    },
+    {
+      "type": "paragraph",
+      "text": "À chaque étape, le modèle attribue un score aux tokens possibles pour la suite. La stratégie de génération choisit le prochain token, par exemple le plus probable. Le token choisi rejoint la suite et sert à calculer le suivant. La boucle s’arrête selon un critère prévu, par exemple lorsqu’un token spécial de fin est produit. [4, 5]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3. Le texte revient dans le navigateur"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le tokenizer reconvertit les identifiants générés en texte. Le serveur peut renvoyer le texte complet une fois la génération terminée. En streaming, il envoie des fragments au fil de la génération et l’interface complète la réponse à mesure qu’elle les reçoit. [1, 3, 6]"
+    },
+    {
+      "type": "callout",
+      "variant": "fait",
+      "text": "La génération détermine la suite de tokens. Le streaming détermine comment le texte revient au navigateur et peut s’afficher progressivement. [1, 4, 6]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Exercice de restitution"
+    },
+    {
+      "type": "paragraph",
+      "text": "Imaginez que vous envoyez « Propose un titre pour un atelier sur les arbres ». Remettez dans l’ordre ces actions. Générer les tokens, envoyer le message, afficher le texte, convertir l’entrée en identifiants, convertir la sortie en texte."
+    },
+    {
+      "type": "paragraph",
+      "text": "Correction. Envoyer le message → convertir l’entrée en identifiants → générer les tokens → convertir la sortie en texte → afficher le texte. En streaming, les dernières actions peuvent se chevaucher pour des fragments successifs. [1, 3, 4, 6]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Sources"
+    },
+    {
+      "type": "link",
+      "text": "[1] AI SDK — Chatbot",
+      "url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot"
+    },
+    {
+      "type": "link",
+      "text": "[2] AI SDK — Référence de streamText",
+      "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text"
+    },
+    {
+      "type": "link",
+      "text": "[3] Hugging Face Transformers — Tokenizer",
+      "url": "https://huggingface.co/docs/transformers/main_classes/tokenizer"
+    },
+    {
+      "type": "link",
+      "text": "[4] Hugging Face Transformers — Génération de texte",
+      "url": "https://huggingface.co/docs/transformers/main/llm_tutorial"
+    },
+    {
+      "type": "link",
+      "text": "[5] Hugging Face Transformers — Critères d’arrêt",
+      "url": "https://huggingface.co/docs/transformers/main/en/internal/generation_utils"
+    },
+    {
+      "type": "link",
+      "text": "[6] AI SDK — Générer et transmettre du texte",
+      "url": "https://ai-sdk.dev/docs/ai-sdk-core/generating-text"
+    }
+  ]
+}

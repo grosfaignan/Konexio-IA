@@ -52,4 +52,3 @@ Ouvrez ensuite `http://localhost:8000`. La page doit être servie par HTTP pour 
 
 Le workflow `.github/workflows/pages.yml` prépare le catalogue et le publie sur GitHub Pages. Dans **Settings → Pages**, choisissez **GitHub Actions** comme source.
 
-
