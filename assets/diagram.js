@@ -1,4 +1,4 @@
-async function renderDiagram(container, { nodes, edges }) {
+async function renderDiagram(container, { nodes, edges }, onTap) {
   const { default: cytoscape } = await import("https://cdn.jsdelivr.net/npm/cytoscape@3.33.1/dist/cytoscape.esm.min.mjs");
   const graph = cytoscape({
     container,
@@ -24,7 +24,8 @@ async function renderDiagram(container, { nodes, edges }) {
       } }
     ]
   });
-  graph.on("tap", "node", (event) => {
+  if (onTap) graph.on("tap", onTap);
+  else graph.on("tap", "node", (event) => {
     const url = event.target.data("url");
     if (typeof url === "string" && url.startsWith("https://")) {
       window.open(url, "_blank", "noopener,noreferrer");
@@ -51,7 +52,7 @@ document.addEventListener("alpine:init", () => {
         try {
           await this.$nextTick();
           if (disposed) return;
-          graph = await renderDiagram(container, JSON.parse(container.dataset.graph));
+          graph = await renderDiagram(container, JSON.parse(container.dataset.graph), () => this.expandDiagram());
           if (disposed) graph.destroy();
           else this.ready = true;
         } catch {
@@ -59,12 +60,15 @@ document.addEventListener("alpine:init", () => {
           container.textContent = "Impossible d’afficher ce diagramme.";
         }
       },
+      expandDiagram() {
+        if (graph) openVisual(this.$refs.view);
+      },
       async exportDiagram() {
         if (!this.ready) return;
         this.ready = false;
         try {
           const blob = await graph.png({ ...diagramPngOptions(), output: "blob-promise" });
-          const name = this.$refs.view.getAttribute("aria-label");
+          const { title: name } = JSON.parse(this.$refs.view.dataset.graph);
           downloadBlob(blob, (name.replace(/[^\p{L}\p{N}._-]+/gu, "-") || "diagramme") + ".png");
         } catch {
           this.setStatus("Impossible de créer le PNG du diagramme.", true);
@@ -79,4 +83,3 @@ document.addEventListener("alpine:init", () => {
     };
   });
 });
-

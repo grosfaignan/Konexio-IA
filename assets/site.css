@@ -1,5 +1,23 @@
 [x-cloak] { display: none !important; }
 
+#document-preview .document-image { cursor: zoom-in; }
+#visual-viewer {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 1rem;
+  border: 0;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+#visual-viewer[open] { display: flex; flex-direction: column; gap: .75rem; }
+#visual-viewer form { align-self: end; }
+#visual-viewer-content { flex: 1; min-height: 0; display: grid; place-items: center; }
+#visual-viewer-content > img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+#visual-viewer-content > div { width: 100%; height: 100%; min-height: 0; }
+
 #document-preview { max-width: 78ch; margin-inline: auto; overflow-wrap: anywhere; }
 #document-preview .document-paragraph, #document-preview .document-quote { white-space: pre-wrap; }
 #document-preview pre { max-width: 100%; overflow: auto; }
