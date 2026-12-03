@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "date": "2026-11-30",
+    "statut": "Brouillon",
+    "version": "2.4",
+    "sources": [
+      {
+        "title": "[1] OpenAI — Bonnes pratiques pour formuler des prompts",
+        "url": "https://help.openai.com/en/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api"
+      },
+      {
+        "title": "[2] Anthropic — Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "[3] Prompt Linter — Documentation, fonctionnement et limites",
+        "url": "https://prompt-linter.com/docs"
+      },
+      {
+        "title": "[4] UNESCO — AI competency framework for students (2024)",
+        "url": "https://unesdoc.unesco.org/ark:/48223/pf0000391105"
+      },
+      {
+        "title": "[5] Min et al. (2022) — Rethinking the Role of Demonstrations (EMNLP)",
+        "url": "https://aclanthology.org/2022.emnlp-main.759/"
+      },
+      {
+        "title": "[6] Zhao et al. (2021) — Calibrate Before Use (ICML)",
+        "url": "https://proceedings.mlr.press/v139/zhao21c.html"
+      },
+      {
+        "title": "[7] Margatina et al. (2023) — Active Learning Principles for In-Context Learning (Findings of EMNLP)",
+        "url": "https://aclanthology.org/2023.findings-emnlp.334/"
+      }
+    ]
+  },
+  "title": "Prompt engineering : écrire des consignes claires pour l’IA",
+  "description": "Support de présentation pour expliquer les erreurs courantes, les bonnes pratiques et l’utilisation critique de Prompt Linter à des élèves du collège à la seconde.",
+  "category": "Intelligence artificielle",
+  "filename": "bien-formuler-ses-prompts",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Support animateur — public : élèves du collège jusqu’à la seconde. Durée suggérée : 30 minutes. Le texte entre guillemets peut être dit à l’oral; les consignes d’activité guident l’animation."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Avant la séance : ce que les élèves doivent retenir"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Un prompt est la consigne, la question et le contexte que l’on donne à un modèle d’IA.",
+        "Une demande précise aide le modèle à viser le bon résultat, sans garantir que sa réponse sera juste.",
+        "On peut améliorer un prompt en le testant, en repérant ce qui manque et en le corrigeant.",
+        "Prompt Linter aide à repérer des consignes vagues ou contradictoires; il ne note pas la vérité ni la qualité finale de la réponse."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Déroulé suggéré — tout le reste de la scéance"
+    },
+    {
+      "type": "table",
+      "caption": "Parcours de la présentation",
+      "headers": [
+        "Temps",
+        "Étape"
+      ],
+      "rows": [
+        [
+          "0–3 min",
+          "Comparer une demande vague avec une demande précisée"
+        ],
+        [
+          "3–8 min",
+          "Expliquer ce qu’est un prompt et identifier les erreurs fréquentes"
+        ],
+        [
+          "8–14 min",
+          "Présenter les bonnes pratiques et le canevas"
+        ],
+        [
+          "14–22 min",
+          "Démonstration guidée de Prompt Linter"
+        ],
+        [
+          "22–28 min",
+          "Activité en binômes : améliorer un prompt complexe"
+        ],
+        [
+          "28–30 min",
+          "Bilan : vérifier la réponse, pas seulement le prompt"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1. Accroche : une consigne vague peut produire une réponse hors sujet"
+    },
+    {
+      "type": "paragraph",
+      "text": "À dire : « Si je demande seulement “Parle-moi de l’IA”, est-ce que vous savez si je veux une définition, un exposé, des exemples, les risques ou l’histoire de l’IA ? Le modèle ne connaît pas mon intention. Il doit la deviner. »"
+    },
+    {
+      "type": "paragraph",
+      "text": "Expliquez que le prompt engineering, ou conception de prompts, consiste à préciser sa demande pour réduire les devinettes du modèle. Ce n’est pas une formule secrète : on décrit le travail attendu, on regarde le résultat et on ajuste. [1, 2]"
+    },
+    {
+      "type": "callout",
+      "variant": "attention",
+      "text": "Un prompt mieux formulé ne rend pas automatiquement une réponse vraie, complète ou impartiale. Il aide à exprimer ce qu’on cherche; il faut ensuite vérifier le résultat. [1, 4]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2. Les erreurs à éviter"
+    },
+    {
+      "type": "table",
+      "caption": "Erreurs fréquentes et corrections possibles",
+      "headers": [
+        "Erreur",
+        "Pourquoi ça gêne",
+        "À la place"
+      ],
+      "rows": [
+        [
+          "Demander quelque chose de trop vague : « Fais un exposé. »",
+          "Le sujet, le public et le contenu sont à deviner.",
+          "Préciser le sujet, le public et le but."
+        ],
+        [
+          "Oublier les notions obligatoires.",
+          "La réponse peut respecter le format tout en oubliant un point essentiel.",
+          "Énumérer les éléments à traiter et les critères de réussite."
+        ],
+        [
+          "Donner des consignes incompatibles : « Réponds en une phrase et explique chaque étape en détail. »",
+          "Le modèle ne peut pas respecter les deux demandes en même temps.",
+          "Choisir une priorité ou séparer les étapes."
+        ],
+        [
+          "Croire que le modèle connaît les consignes du cours ou le contenu d’un document privé.",
+          "Il ne connaît pas les attentes particulières du cours ni le document si on ne les fournit pas.",
+          "Fournir le texte ou les critères utiles."
+        ],
+        [
+          "Ajouter des rôles ou des phrases magiques sans besoin.",
+          "La formule ne remplace pas une tâche claire ni des critères.",
+          "Écrire simplement ce que le modèle doit faire."
+        ],
+        [
+          "Dire « n’hallucine pas » sans préciser la conduite attendue.",
+          "Cette phrase ne vérifie pas les faits et ne crée pas de sources.",
+          "Demander de signaler les éléments manquants et de ne pas inventer."
+        ],
+        [
+          "Croire qu’un score élevé ou une belle réponse prouve que tout est juste.",
+          "La forme et la confiance ne sont pas des preuves.",
+          "Vérifier les points importants avec des sources fiables."
+        ],
+        [
+          "Coller des mots de passe, coordonnées ou informations personnelles.",
+          "Le texte peut être transmis au service utilisé.",
+          "Remplacer les données réelles par des exemples fictifs."
+        ],
+        [
+          "Ajouter un exemple choisi au hasard.",
+          "L’exemple peut orienter le contenu ou le style de la réponse.",
+          "Choisir un exemple pertinent, équilibré et proche du besoin. [5, 6, 7]"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "À dire : « Le modèle peut suivre très bien une consigne incomplète. Notre travail est donc de dire ce qui compte vraiment, pas seulement de demander une réponse qui a l’air bien présentée. »"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3. Les bonnes pratiques : répondre à six questions"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Contexte : quelle est la situation et quelles informations l’IA doit-elle connaître ?",
+        "Tâche : quelle action précise doit-elle faire — expliquer, comparer, résumer, classer ou rédiger ?",
+        "Public : à qui la réponse s’adresse-t-elle ?",
+        "Contenu attendu : quels points doivent absolument apparaître ?",
+        "Format : quelle longueur, quelle structure, quelle langue ou quel ton ?",
+        "Limites : que faire si une donnée manque, si le sujet est incertain ou si une source n’est pas disponible ?"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Précisez que les six rubriques ne sont pas obligatoires à chaque fois. Pour une question simple, une phrase suffit. Pour une tâche longue ou importante, les listes et les titres rendent les consignes plus faciles à relire. OpenAI et Anthropic recommandent des consignes claires, des contraintes concrètes et un format explicite. [1, 2]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Exemple à commenter : préciser le contenu, pas seulement la forme"
+    },
+    {
+      "type": "code",
+      "text": "Demande ouverte :\nParle-moi de l’intelligence artificielle.\n\nPrompt ciblé pour comprendre un mécanisme technique :\nContexte : je prépare une séance de 20 minutes pour des élèves de 3e à seconde. Ils n’ont pas de prérequis en informatique, mais peuvent suivre une explication technique si chaque terme est défini simplement.\n\nTâche : explique en détail comment un modèle de langage fabrique une réponse, depuis la question « Pourquoi le ciel est-il bleu ? » jusqu’à l’arrêt de la réponse. Le but principal est de comprendre le mécanisme de génération, pas de faire un panorama général de l’intelligence artificielle.\n\nCommence par situer en quelques lignes ce qu’est un modèle de langage. Ensuite, consacre l’essentiel du cours à suivre une seule réponse étape par étape :\n1. comment le texte est découpé en tokens, puis converti en représentations numériques; précise qu’un token n’est pas toujours un mot entier;\n2. comment les couches d’un Transformer et le mécanisme d’attention calculent des représentations qui tiennent compte du contexte; explique ce que l’attention compare ou pondère, sans la présenter comme une attention consciente;\n3. comment le modèle calcule des scores puis une distribution de probabilités pour le prochain token, comment un token est sélectionné et ajouté à la réponse; explique pourquoi une probabilité de génération ne signifie pas que l’affirmation est vraie;\n4. comment le calcul recommence avec le texte déjà produit jusqu’à un token de fin ou une limite;\n5. où interviennent l’entraînement préalable et les paramètres appris, et pourquoi ils ne sont généralement pas réentraînés à chaque question.\n\nPour chaque étape, écris un paragraphe explicatif avec un exemple lié à la question sur le ciel. Définis les termes techniques au moment où ils apparaissent. Ajoute un petit schéma textuel du parcours de la question à la réponse, puis une analogie unique en indiquant précisément ce qu’elle aide à comprendre et ce qu’elle déforme. Distingue clairement la simplification pédagogique du fonctionnement réel.\n\nFormat : cours en français, avec un titre et des sous-titres dans l’ordre du mécanisme. Environ 900 à 1 200 mots. Écris des explications suivies, pas une liste de définitions. Limite l’introduction, les usages et les autres familles d’IA à quelques lignes; ne développe pas leurs risques généraux dans ce cours centré sur le mécanisme.\n\nPrécautions : n’attribue pas au modèle une pensée ou une compréhension humaine; n’invente pas de chiffres, de probabilités réelles, de réglages internes propres à ChatGPT ou de sources. Si un détail dépend de l’architecture ou du service utilisé, signale-le."
+    },
+    {
+      "type": "callout",
+      "variant": "danger",
+      "text": "Version 1 — trop courte pour expliquer les mécanismes\nContexte : je prépare un exposé pour ma classe de seconde.\nTâche : explique simplement ce qu’est l’intelligence artificielle générative.\nContenu attendu : donne une définition, explique en une phrase comment elle produit une réponse, donne deux exemples d’usage et une limite importante.\nFormat : un titre et quatre puces, 150 mots maximum.\nPrécaution : si tu n’es pas sûr d’un fait, indique-le. N’invente ni chiffre ni source.\n\nPourquoi ne pas la reprendre telle quelle : la limite de 150 mots et l’explication du fonctionnement en une seule phrase empêchent de développer le mécanisme demandé.\n\nVersion 2 — trop de notions dans le même cours\nContexte : prépare un support pour une séance de 20 minutes destinée à des élèves de la 3e à la 2de, sans prérequis technique.\nTâche : explique l’intelligence artificielle en donnant une vue d’ensemble, mais approfondis vraiment le fonctionnement de l’IA générative de texte. Le but est que les élèves comprennent les mécanismes, pas seulement qu’ils retiennent une liste d’usages.\nContenu à développer :\n1. Définis l’IA et distingue-la du machine learning, du deep learning, de l’IA générative et des grands modèles de langage; explique simplement comment ces notions se relient, sans les présenter comme des synonymes.\n2. Consacre plusieurs paragraphes au fonctionnement d’un modèle de langage : découpage du texte en tokens et représentation numérique; rôle des réseaux de neurones, des paramètres et du mécanisme d’attention; apprentissage à partir d’exemples et ajustement des paramètres; différence entre entraînement et utilisation; rôle du prompt et du contexte; production progressive d’une réponse en calculant les probabilités des tokens suivants et en sélectionnant un token à chaque étape. Explique les étapes avec des mots simples et un fil conducteur concret. Distingue la génération d’une recherche dans une base de réponses. Précise ce que cette explication simplifie et ce qu’elle ne couvre pas.\n3. Fais un exemple suivi, pas à pas, d’une question courte adressée à un modèle de langage. Explique les termes techniques au moment où ils apparaissent et indique les limites de l’analogie choisie.\n4. Présente trois usages concrets et deux limites expliquées par leurs causes (par exemple une réponse plausible mais fausse, ou un biais dans les données). Termine par des conseils précis pour vérifier une réponse et protéger ses données.\nFormat : support de cours en français, avec un titre et des sections qui progressent dans cet ordre. Vise environ 1 000 à 1 400 mots. Ne remplace pas l’explication des mécanismes par une liste et ne réduis pas les étapes techniques à une seule phrase. Si la longueur demandée ne suffit pas, privilégie la compréhension des mécanismes et indique brièvement les points laissés de côté.\nPrécaution : distingue les capacités observables du modèle de la pensée ou de l’expérience humaines. N’affirme pas que le modèle vérifie automatiquement la vérité de ses réponses. Si un mécanisme est présenté de façon simplifiée, précise-le. N’invente pas de chiffres ni de sources.\n\nPourquoi ne pas la reprendre telle quelle : elle demande à la fois un panorama général, une taxonomie, un mécanisme technique, des usages, des limites et des conseils. Cette accumulation pousse à couvrir beaucoup de notions dans une seule séance, avec un risque de les survoler."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comparez les consignes et les réponses obtenues en fonction du but : panorama général de l’IA ou compréhension détaillée de la génération d’une réponse. Faites repérer le niveau de détail, les notions techniques ajoutées et les points que l’enseignant devra expliquer. Une consigne ciblée peut approfondir un mécanisme; elle ne rend pas automatiquement la réponse globalement meilleure."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Comparaison observée sur ChatGPT sans connexion"
+    },
+    {
+      "type": "paragraph",
+      "text": "Test ponctuel réalisé le 30 novembre 2026 dans des conversations séparées de ChatGPT sans connexion. La demande « Parle-moi de l’intelligence artificielle » a produit un panorama ample, utile pour introduire plusieurs aspects du sujet. Le prompt testé ici poursuit un autre objectif : faire comprendre en profondeur le mécanisme de génération d’une réponse. Sa sortie s’est concentrée sur les tokens, leurs représentations numériques, le Transformer et l’attention, les probabilités du prochain token, la génération progressive et l’entraînement. Elle a aussi introduit des termes avancés qui demandent une explication orale adaptée au groupe. Pour un cours général sur l’IA, la réponse ouverte peut donc mieux convenir; pour une séance sur le fonctionnement d’un modèle de langage, la consigne ciblée donne un fil technique plus net. Ce test ponctuel ne prouve pas qu’une formulation est toujours meilleure : comparez les sorties selon le but d’apprentissage, la profondeur souhaitée et le niveau des élèves. Les réponses varient selon le modèle et la session."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4. Utiliser les exemples avec soin"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un exemple peut montrer le style, le niveau de détail, la forme ou le type de réponse attendu. Il peut aussi influencer les idées que le modèle reprend. Gardez des exemples utiles, proches de la tâche et assez variés; vérifiez qu’ils ne favorisent pas involontairement une réponse ou un point de vue. Les recherches sur l’apprentissage en contexte montrent que le choix et l’ordre des exemples peuvent modifier les résultats. [5, 6, 7]"
+    },
+    {
+      "type": "callout",
+      "variant": "attention",
+      "text": "Un exemple est un repère, pas une preuve. Le modèle peut imiter un détail qui n’était pas important."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "5. Démonstration : analyser un prompt complexe avec Prompt Linter"
+    },
+    {
+      "type": "paragraph",
+      "text": "Objectif de la démonstration : montrer comment un outil peut repérer des contradictions et des formulations vagues, puis faire comprendre ce qu’il ne sait pas vérifier. La documentation décrit une analyse des lignes du prompt, des consignes vagues et de sept points structurels : rôle, tâche, format, exemples, solution de repli, public et limites. [3]"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Ouvrir https://prompt-linter.com/ dans un navigateur. La documentation indique qu’on peut l’utiliser sans compte ni clé API.",
+        "Coller un prompt fictif suffisamment développé. Ne pas utiliser de données personnelles, de notes privées ou de mot de passe.",
+        "Cliquer sur « Lint prompt » pour lancer l’analyse.",
+        "Lire les alertes : le rose/rouge signale un conflit probable, l’orange un conflit possible et le bleu une consigne jugée vague. Regarder aussi les contrôles et la note.",
+        "Choisir une alerte à la fois. Demander : « Est-ce vraiment un problème pour cette tâche ? Que faut-il préciser ? »",
+        "Modifier le prompt, relancer l’analyse, puis vérifier si la correction a gardé le but initial.",
+        "Tester ensuite la consigne corrigée sur un exemple réel et comparer la réponse avec la liste des notions attendues."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Prompt complexe de démonstration"
+    },
+    {
+      "type": "code",
+      "text": "Aide-moi à préparer un exposé sur les énergies renouvelables. Il doit être très complet mais tenir en 80 mots. Explique tout, sans entrer dans les détails. Fais un texte suivi et une liste à puces. Le public est une classe de seconde. Compare l’énergie solaire et l’énergie éolienne. Si tu ne connais pas une information, complète-la avec ce qui semble probable. Donne des sources."
+    },
+    {
+      "type": "paragraph",
+      "text": "Après l’analyse, demandez au groupe de repérer aussi les problèmes que l’outil pourrait ne pas signaler : « Quelles informations devrait-on exiger dans les sources ? Quels points du cours manquent ? Le nombre de mots est-il réaliste ? » Le score ne remplace pas le jugement de la classe."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Ce que Prompt Linter fait et ne fait pas"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Il aide à repérer certains conflits, formulations vagues et éléments structurels absents.",
+        "Il ne lance pas le prompt sur ChatGPT ou Claude et ne mesure pas la qualité de leur réponse.",
+        "Il ne vérifie pas si les informations sont vraies, si les sources existent ou si toutes les notions nécessaires sont couvertes.",
+        "Une alerte peut être discutable; un score élevé ne garantit pas un bon résultat."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Précaution de confidentialité : l’analyse du site envoie le prompt à son service et à son modèle d’évaluation. La documentation annonce une mise en cache du résultat pendant dix minutes. Utiliser uniquement des exemples fictifs en classe. L’outil limite les prompts à 12 000 caractères et à 20 demandes par minute et par adresse IP. [3]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6. Activité en binômes — améliorer sans chercher la note parfaite"
+    },
+    {
+      "type": "paragraph",
+      "text": "Consigne : « Prépare une courte explication de la photosynthèse pour un élève de 5e. » En binôme, les élèves ajoutent le contexte utile, les notions à inclure, un format et une consigne en cas d’incertitude. Ils passent le prompt dans Prompt Linter, choisissent une alerte à vérifier, puis expliquent à l’oral une modification qu’ils gardent ou rejettent."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Le prompt dit-il clairement ce que l’on veut obtenir ?",
+        "Le contenu obligatoire est-il listé ?",
+        "Les consignes sont-elles compatibles ?",
+        "Le résultat final répond-il au besoin, au-delà de la note du linter ?"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Variante sans compte ou sans accès à l’outil : faire l’analyse sur un seul écran projeté, ou imprimer les alertes d’un prompt fictif et demander aux binômes de les trier. L’objectif pédagogique est d’apprendre à examiner les consignes, pas de créer un compte."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "7. Canevas réutilisable par les élèves"
+    },
+    {
+      "type": "code",
+      "text": "Contexte : [la situation et les informations utiles]\nTâche : [l’action précise]\nPublic : [à qui la réponse s’adresse]\nContenu attendu : [les idées ou étapes indispensables]\nFormat : [longueur, structure et ton]\nSi une information manque : [poser une question ou le signaler]\nLimites : [ce qu’il ne faut pas inventer ou faire]\n\nContenu à utiliser, s’il y en a un :\n[coller ici un texte fictif ou une source fournie]"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "À retenir"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Écrire un prompt, c’est expliquer une tâche à quelqu’un qui ne connaît pas encore notre intention.",
+        "Préciser le public, le contenu attendu et le format réduit les devinettes.",
+        "Les exemples peuvent orienter la réponse : les choisir avec soin.",
+        "Prompt Linter peut aider à relire une consigne, mais ne certifie ni les faits ni la réponse.",
+        "Toujours relire et vérifier les informations importantes avec des sources fiables."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Sources et références"
+    },
+    {
+      "type": "paragraph",
+      "text": "Les bonnes pratiques de clarté, de contexte, de format et d’itération s’appuient sur les guides d’OpenAI et d’Anthropic [1, 2]. Les limites du linter sont tirées de sa documentation [3]. Le cadre UNESCO place l’usage responsable, le jugement critique et la compréhension de l’IA parmi les compétences à développer chez les élèves [4]. Les références [5–7] soutiennent la note sur l’influence des exemples."
+    },
+    {
+      "type": "link",
+      "text": "[1] OpenAI — Bonnes pratiques pour formuler des prompts",
+      "url": "https://help.openai.com/en/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api"
+    },
+    {
+      "type": "link",
+      "text": "[2] Anthropic — Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "type": "link",
+      "text": "[3] Prompt Linter — Documentation et limites",
+      "url": "https://prompt-linter.com/docs"
+    },
+    {
+      "type": "link",
+      "text": "[4] UNESCO — AI competency framework for students (2024)",
+      "url": "https://unesdoc.unesco.org/ark:/48223/pf0000391105"
+    },
+    {
+      "type": "link",
+      "text": "[5] Min et al. (2022), Rethinking the Role of Demonstrations: What Makes In-Context Learning Work? (EMNLP)",
+      "url": "https://aclanthology.org/2022.emnlp-main.759/"
+    },
+    {
+      "type": "link",
+      "text": "[6] Zhao et al. (2021), Calibrate Before Use: Improving Few-shot Performance of Language Models (ICML)",
+      "url": "https://proceedings.mlr.press/v139/zhao21c.html"
+    },
+    {
+      "type": "link",
+      "text": "[7] Margatina et al. (2023), Active Learning Principles for In-Context Learning with Large Language Models (Findings of EMNLP)",
+      "url": "https://aclanthology.org/2023.findings-emnlp.334/"
+    }
+  ]
+}
+
