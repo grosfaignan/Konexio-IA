@@ -77,8 +77,9 @@
           <template x-for="item in visibleDocuments" :key="item.id">
             <article class="card resource-card">
               <div class="card-body">
-                <div class="d-flex flex-wrap align-items-center gap-2 small text-body-secondary mb-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small text-body-secondary mb-2">
                   <span class="badge text-bg-primary" x-text="item.category"></span>
+                  <img src="assets/konexio-logo.jpg" width="82" height="33" alt="Konexio" class="object-fit-contain">
                 </div>
                 <h3 class="card-title h5 mb-2"><button class="resource-title" type="button" :aria-label="`Afficher l’aperçu HTML de « ${item.title} »`" @click="openPreview(item, $event.currentTarget)" x-text="item.title"></button></h3>
                 <p class="card-text text-body-secondary mb-0" x-text="item.description"></p>
