@@ -126,7 +126,7 @@ async function loadTemplates() {
     return response.headers.get("content-type")?.includes("json") ? response.json() : response.text();
   };
   [bodyTemplate, pageTemplate, headerTemplate, footerTemplate, blocksTemplate, headerData, footerData, downloadFormats] = await Promise.all([
-    read("templates/body.eta"), read("templates/page.eta?v=5"), read("templates/header.eta?v=3"), read("templates/footer.eta?v=2"), read("templates/blocks.eta?v=12"),
+    read("templates/body.eta"), read("templates/page.eta?v=5"), read("templates/header.eta?v=3"), read("templates/footer.eta?v=2"), read("templates/blocks.eta?v=13"),
     read("data/header.json"), read("data/footer.json"), read("data/components/downloads.json?v=3"),
   ]);
   eta.loadTemplate("@body", bodyTemplate);

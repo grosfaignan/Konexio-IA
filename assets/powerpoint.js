@@ -60,6 +60,7 @@ async function powerpointFor(documentData) {
   }
 
   let pendingText = [];
+  let omittedParagraph = false;
   function flushText() {
     if (!pendingText.length) return;
     slide(headings.map(heading => heading.text).join("\n")).addText(pendingText, {
@@ -77,7 +78,10 @@ async function powerpointFor(documentData) {
     x: 2, y: 4.85, w: 9.33, h: 1.1, align: "center", fontSize: 18, fit: "shrink", color: brand.blue,
   });
   for (const block of usableContent(documentData, true)) {
-    if (block.type !== "link") flushText();
+    if (block.type !== "link") {
+      flushText();
+      omittedParagraph = block.type === "paragraph" && block.pptx === false;
+    }
     if (block.type === "heading") {
       if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
       if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) {
@@ -85,12 +89,14 @@ async function powerpointFor(documentData) {
         continue;
       }
     }
+    if (block.type === "paragraph" && omittedParagraph) continue;
     if (sourcesLevel && !media.has(block) && block.type !== "table") {
       if (block.type === "link") sources.push({ text: block.text + " — " + block.url, options: { hyperlink: { url: block.url }, color: brand.blue, underline: true } });
       else if (block.type === "list") sources.push(...block.items.map(text => ({ text })));
       else if (block.text) sources.push({ text: block.text });
       continue;
     }
+    if (omittedParagraph) continue;
     if (block.type === "heading") {
       headings = headings.filter(heading => heading.level < block.level);
       headings.push(block);

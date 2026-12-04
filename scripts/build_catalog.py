@@ -114,6 +114,8 @@ def read_document(path: Path) -> dict[str, Any]:
         if not isinstance(block, dict) or block.get("type") not in BLOCK_TYPES:
             raise ValueError(f"{location} : type attendu parmi {', '.join(sorted(BLOCK_TYPES))}")
         kind = block["type"]
+        if kind == "paragraph" and "pptx" in block and not isinstance(block["pptx"], bool):
+            raise ValueError(f"{location} : pptx doit être un booléen")
         if kind == "callout" and (block.keys() != {"type", "variant", "text"}
                 or block["variant"] not in ("fait", "hypothèse", "attention", "danger")
                 or not isinstance(block["text"], str) or not block["text"]):

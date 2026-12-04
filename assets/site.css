@@ -27,6 +27,12 @@
   margin-bottom: .35rem !important;
 }
 #document-preview .source-text > li { margin-bottom: .2rem !important; }
+#document-preview .source-text > a {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 #document-preview pre { max-width: 100%; overflow: auto; }
 .support-png { overflow-wrap: anywhere; }
 .support-png :is(.document-paragraph, .document-quote, pre) { white-space: pre-wrap; }
@@ -102,14 +108,16 @@
   .library-nav {
     min-height: 3rem;
     gap: .25rem .5rem;
-    padding-block: .25rem;
+    padding-block: max(.25rem, env(safe-area-inset-top)) .35rem;
   }
   .library-nav > :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
+  .library-nav .navbar-brand { font-size: 1.05rem; }
+  .library-nav .back-button { padding-inline: .35rem; }
   .library-intro {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: .6rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
     margin-block: 0 1.25rem;
-    padding: 1rem;
+    padding: .875rem;
     border-inline-start-width: .2rem;
   }
   .library-intro > div { display: contents; }
@@ -124,11 +132,12 @@
   #catalogue-view .input-group .btn { min-width: 44px; }
   .resource-card { min-width: 0; }
   .resource-card .card-body { padding: 1rem .875rem; overflow-wrap: anywhere; }
+  .resource-card .card-text { line-height: 1.55; }
   .resource-title { min-height: 44px; }
   .header-downloads { width: 100%; }
   .download-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: .25rem;
   }
   .download-actions .btn {
@@ -140,9 +149,21 @@
     font-size: .75rem;
     line-height: 1;
   }
-  #document-preview { padding-inline: 1rem; }
+  .resource-card .download-actions {
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  }
+  #document-preview { padding: 1rem max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left)) !important; }
+  #document-preview .display-5 { font-size: clamp(1.75rem, 7vw, 2.4rem); line-height: 1.12; }
+  #document-preview .lead { font-size: 1rem; line-height: 1.5; }
   #document-preview .document-content { line-height: 1.65; }
+  #document-preview :is(.document-paragraph, .document-quote) { hyphens: auto; }
+  #document-preview .diagram-view { height: clamp(15rem, 42svh, 24rem); }
   #document-preview figcaption { flex-wrap: wrap; }
   #document-preview figcaption > small { order: 1; width: 100%; }
   #document-preview figcaption .btn { min-height: 44px; }
+  #visual-viewer { padding: max(.75rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); }
+  #visual-viewer button { min-height: 44px; }
+}
+@media (max-width: 374px) {
+  .resource-card .download-actions { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
 }
