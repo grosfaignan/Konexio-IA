@@ -1,0 +1,130 @@
+let powerpointLibrary;
+
+async function centerPowerpointTables(blob) {
+  const zip = await window.JSZip.loadAsync(await blob.arrayBuffer());
+  const drawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
+  const presentation = "http://schemas.openxmlformats.org/presentationml/2006/main";
+  const parser = new DOMParser();
+  for (const [path, entry] of Object.entries(zip.files)) {
+    if (!/^ppt\/slides\/slide\d+\.xml$/.test(path)) continue;
+    const xml = parser.parseFromString(await entry.async("text"), "application/xml");
+    let updated = false;
+    for (const frame of xml.getElementsByTagNameNS(presentation, "graphicFrame")) {
+      const table = frame.getElementsByTagNameNS(drawing, "tbl")[0];
+      if (!table) continue;
+      const offset = frame.getElementsByTagNameNS(drawing, "off")[0];
+      const height = Array.from(table.getElementsByTagNameNS(drawing, "tr"))
+        .reduce((sum, row) => sum + Number(row.getAttribute("h")), 0);
+      offset.setAttribute("y", Math.round(2 * 914400 + Math.max(0, (4.75 * 914400 - height) / 2)));
+      updated = true;
+    }
+    if (updated) zip.file(path, new XMLSerializer().serializeToString(xml));
+  }
+  return zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: blob.type });
+}
+
+async function powerpointFor(documentData) {
+  powerpointLibrary ??= loadChartScript("https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js")
+    .catch(error => {
+      powerpointLibrary = null;
+      throw new Error("Impossible de charger le générateur PowerPoint.", { cause: error });
+    });
+  await powerpointLibrary;
+  const deck = new window.PptxGenJS();
+  deck.layout = "LAYOUT_WIDE";
+  const slideWidth = 40 / 3;
+  deck.title = documentData.title;
+  const footer = metadataFooter(documentData.metadata);
+  deck.defineSlideMaster({
+    title: "Konexio",
+    objects: footer ? [{ text: { text: footer, options: { x: .65, y: 7.19, w: 12, h: .22, fontSize: 9, color: "333989", fit: "shrink" } } }] : [],
+  });
+  const media = await embeddedMedia(documentData);
+  const brand = await loadKonexioBrand();
+  const bodyFontSize = 22;
+  const sources = [];
+  let sourcesLevel;
+  let headings = [];
+  const imageData = bytes => "image/jpeg;base64," + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+
+  function slide(heading) {
+    const page = deck.addSlide({ masterName: "Konexio" });
+    page.background = { color: "FFFFFF" };
+    const accent = { y: 0, w: 1.15, h: .14, line: { transparency: 100 } };
+    page.addShape(deck.ShapeType.rect, { ...accent, x: 0, fill: { color: brand.red } });
+    page.addShape(deck.ShapeType.rect, { ...accent, x: slideWidth - accent.w, fill: { color: brand.orange } });
+    page.addImage({ data: brand.data, x: 11.1, y: .32, w: 1.25, h: .5, altText: "Konexio" });
+    if (heading) page.addText(heading, { x: 1.7, y: .85, w: 9.93, h: 1.05, margin: 0,
+      align: "right", valign: "bottom", fontSize: 22, fit: "shrink", color: brand.blue, bold: true });
+    return page;
+  }
+
+  let pendingText = [];
+  function flushText() {
+    if (!pendingText.length) return;
+    slide(headings.map(heading => heading.text).join("\n")).addText(pendingText, {
+      x: 1.7, y: 2, w: 9.93, h: 3.65, margin: 0, align: "justify",
+      valign: "mid", fontSize: bodyFontSize, color: "173549", fit: "shrink"
+    });
+    pendingText = [];
+  }
+
+  const cover = deck.addSlide();
+  cover.background = { data: imageData(await wordCover(brand, true)) };
+  cover.addText(documentData.title, { x: 1.6, y: 2.85, w: 10.13, h: 1.65, align: "center",
+    valign: "mid", fontSize: 38, fit: "shrink", bold: true, color: brand.blue });
+  if (documentData.description) cover.addText(documentData.description, {
+    x: 2, y: 4.85, w: 9.33, h: 1.1, align: "center", fontSize: 18, fit: "shrink", color: brand.blue,
+  });
+  for (const block of usableContent(documentData, true)) {
+    if (block.type !== "link") flushText();
+    if (block.type === "heading") {
+      if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
+      if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) {
+        sourcesLevel = block.level;
+        continue;
+      }
+    }
+    if (sourcesLevel && !media.has(block) && block.type !== "table") {
+      if (block.type === "link") sources.push({ text: block.text + " — " + block.url, options: { hyperlink: { url: block.url }, color: brand.blue, underline: true } });
+      else if (block.type === "list") sources.push(...block.items.map(text => ({ text })));
+      else if (block.text) sources.push({ text: block.text });
+      continue;
+    }
+    if (block.type === "heading") {
+      headings = headings.filter(heading => heading.level < block.level);
+      headings.push(block);
+    } else if (media.has(block)) {
+      const { width, height, bytes, caption } = media.get(block);
+      const scale = Math.min(9.93 / width, 4.75 / height);
+      slide(caption || headings.at(-1)?.text).addImage({ data: imageData(bytes), x: (13.333 - width * scale) / 2,
+        y: 2 + (4.75 - height * scale) / 2, w: width * scale, h: height * scale, altText: block.alt || caption });
+    } else if (block.type === "table") {
+      slide(block.caption || headings.at(-1)?.text).addTable([
+        block.headers.map(text => ({ text, options: { bold: true, fill: { color: "DCEEF6" } } })),
+        ...block.rows
+      ], { x: 1.7, y: 2, w: 9.93, fontSize: 13, border: { color: "C3D0D8", pt: .6 },
+        slideMargin: [.5, .5, .75, .5], autoPage: true, autoPageRepeatHeader: true, autoPageSlideStartY: 2 });
+    } else if (block.type === "list") {
+      pendingText.push({ text: block.items.map((item, index) => (block.ordered ? (index + 1) + ". " : "• ") + item).join("\n") });
+    } else if (block.type === "callout") {
+      pendingText.push({ text: calloutLabel(block) + " — " + block.text });
+    } else if (block.type === "link") {
+      const previous = pendingText.at(-1);
+      if (previous) previous.options = { ...previous.options, breakLine: true };
+      pendingText.push({ text: block.text, options: { hyperlink: { url: block.url }, color: brand.blue, underline: true } });
+    } else if (block.text?.trim()) {
+      pendingText.push({ text: block.text });
+    }
+  }
+  flushText();
+  if (sources.length) {
+    const lines = sources.map((source, index) => ({ ...source, options: { ...source.options, breakLine: index < sources.length - 1 } }));
+    slide("Sources").addText(lines, {
+      x: 1.7, y: 2, w: 9.93, h: 4.75, margin: 0, align: "left", valign: "mid",
+      fontSize: 15, color: "173549", fit: "shrink", paraSpaceAfter: 6
+    });
+  }
+  const blob = await deck.write({ outputType: "blob", compression: true });
+  return documentData.content.some(block => block.type === "table") ? centerPowerpointTables(blob) : blob;
+}

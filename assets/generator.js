@@ -11,17 +11,21 @@ let downloadFormats;
 
 const safeText = (value) => String(value ?? "");
 
-function metadataBlocks(meta) {
-  if (!meta) return [];
-  const blocks = [];
-  const items = [["Date", meta.date], ["Statut", meta.statut], ["Version", meta.version]]
-    .filter(([, value]) => value).map(([label, value]) => label + " : " + value);
-  if (items.length) blocks.push({ type: "list", items });
-  if (meta.sources?.length) {
-    blocks.push({ type: "heading", level: 3, text: "Sources" });
-    for (const source of meta.sources) blocks.push({ type: "link", text: source.title, url: source.url });
+function metadataFooter(meta = {}) {
+  return [["Date", meta.date], ["Statut", meta.statut], ["Version", meta.version]]
+    .filter(([, value]) => value).map(([label, value]) => label + " : " + value).join(" · ");
+}
+
+function metadataBlocks(meta, content) {
+  if (!meta?.sources?.length) return [];
+  const sourceUrls = new Set(content.filter(block => block.type === "link").map(block => block.url));
+  const sources = [];
+  for (const source of meta.sources || []) {
+    if (sourceUrls.has(source.url)) continue;
+    sourceUrls.add(source.url);
+    sources.push({ type: "link", text: source.title, url: source.url });
   }
-  return blocks.length ? [{ type: "heading", level: 2, text: "Métadonnées" }, ...blocks] : [];
+  return sources.length ? [{ type: "heading", level: 2, text: "Sources" }, ...sources] : [];
 }
 
 function calloutLabel(block) {
@@ -36,7 +40,7 @@ function usableContent(documentData, showDiagrams = false) {
     if (block.type === "diagram") return showDiagrams;
     return !(block.type === "heading" && block.level === 1
       && safeText(block.text).trim() === safeText(documentData.title).trim());
-  }).concat(metadataBlocks(documentData.metadata));
+  }).concat(metadataBlocks(documentData.metadata, documentData.content));
 }
 
 async function loadDocument(item) {
@@ -86,12 +90,21 @@ function markdownFor(documentData) {
     } else if (block.type === "separator") chunks.push("---");
     chunks.push("");
   }
+  const footer = metadataFooter(documentData.metadata);
+  if (footer) chunks.push("---", "", footer);
   return `${chunks.join("\n").trim()}\n`;
 }
 
-function htmlFor(documentData, template = "@page") {
+function htmlFor(documentData, template = "@page", brand) {
   if (!eta) throw new Error("Les modèles Eta ne sont pas chargés.");
+  let sourcesLevel;
   const content = usableContent(documentData, template === "@body").map(block => {
+    if (template === "@page") {
+      if (block.type === "heading") {
+        if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
+        if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) sourcesLevel = block.level;
+      } else if (sourcesLevel) block = { ...block, sourceText: true };
+    }
     if (block.type === "image") return { ...block, src: new URL(block.src, document.baseURI).href };
     if (block.type === "heading" && block.icon) return { ...block, icon: new URL(block.icon, document.baseURI).href };
     return block;
@@ -99,8 +112,8 @@ function htmlFor(documentData, template = "@page") {
   const icon = titleIcon(documentData);
   const data = {
     document: { ...documentData, content },
-    header: { ...headerData, title: documentData.title, icon: icon && new URL(icon, document.baseURI).href, category: documentData.category, description: documentData.description },
-    footer: footerData,
+    header: { ...headerData, brand, title: documentData.title, icon: icon && new URL(icon, document.baseURI).href, category: documentData.category, description: documentData.description },
+    footer: { ...footerData, metadata: metadataFooter(documentData.metadata) },
     content,
   };
   return eta.render(template, data);
@@ -115,8 +128,8 @@ async function loadTemplates() {
     return response.headers.get("content-type")?.includes("json") ? response.json() : response.text();
   };
   [bodyTemplate, pageTemplate, headerTemplate, footerTemplate, blocksTemplate, headerData, footerData, downloadFormats] = await Promise.all([
-    read("templates/body.eta"), read("templates/page.eta?v=4"), read("templates/header.eta?v=2"), read("templates/footer.eta"), read("templates/blocks.eta?v=11"),
-    read("data/header.json"), read("data/footer.json"), read("data/components/downloads.json?v=2"),
+    read("templates/body.eta"), read("templates/page.eta?v=5"), read("templates/header.eta?v=3"), read("templates/footer.eta?v=2"), read("templates/blocks.eta?v=12"),
+    read("data/header.json"), read("data/footer.json"), read("data/components/downloads.json?v=3"),
   ]);
   eta.loadTemplate("@body", bodyTemplate);
   eta.loadTemplate("@page", pageTemplate);
@@ -146,7 +159,7 @@ function xmlEscape(value) {
 }
 
 function wordTable(block) {
-  const width = Math.floor(9638 / block.headers.length);
+  const width = Math.floor(8866 / block.headers.length);
   const borders = ["top", "left", "bottom", "right", "insideH", "insideV"]
     .map(side => `<w:${side} w:val="single" w:sz="4" w:color="AAAAAA"/>`).join("");
   const grid = block.headers.map(() => `<w:gridCol w:w="${width}"/>`).join("");
@@ -160,11 +173,22 @@ function wordTable(block) {
   return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${row(block.headers, true)}${block.rows.map(cells => row(cells, false)).join("")}</w:tbl>`;
 }
 
-function docxFor(documentData, media = new Map()) {
+function docxFor(documentData, media = new Map(), brand, coverBytes) {
   const paragraphs = [{ text: documentData.title, style: "Title" }];
+  const pictures = [...media.values()];
+  const coverPicture = coverBytes && { id: pictures.length + 1, width: 1190, height: 1684, bytes: coverBytes, caption: "Konexio", pageBackground: true };
   if (documentData.description) paragraphs.push({ text: documentData.description, style: "Subtitle" });
+  const pageSize = '<w:pgSz w:w="11906" w:h="16838"/>';
+  const coverMargins = '<w:pgMar w:top="7920" w:right="1520" w:bottom="2520" w:left="1520" w:header="0" w:footer="860" w:gutter="0"/>';
+  paragraphs.push({ sectionBreak: true });
+  let sourcesLevel;
   for (const block of usableContent(documentData, true)) {
-    if (block.type === "heading") paragraphs.push({ text: block.text, style: `Heading${block.level}` });
+    const source = Boolean(sourcesLevel);
+    if (block.type === "heading") {
+      if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
+      if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) sourcesLevel = block.level;
+      paragraphs.push({ text: block.text, style: `Heading${block.level}` });
+    }
     else if (media.has(block)) {
       const picture = media.get(block);
       paragraphs.push({ picture });
@@ -176,32 +200,71 @@ function docxFor(documentData, media = new Map()) {
       paragraphs.push(block);
     }
     else if (block.type === "image" && (block.caption || block.alt)) paragraphs.push({ text: block.caption || block.alt });
-    else if (block.type === "paragraph") paragraphs.push({ text: block.text });
-    else if (block.type === "link") paragraphs.push({ text: `${block.text}: ${block.url}` });
+    else if (block.type === "paragraph") paragraphs.push({ text: block.text, source });
+    else if (block.type === "link") paragraphs.push({ text: `${block.text}: ${block.url}`, url: block.url, source });
     else if (block.type === "quote") paragraphs.push({ text: block.text, style: "Quote" });
     else if (block.type === "code") paragraphs.push({ text: block.text, style: "Code" });
-    else if (block.type === "list") block.items.forEach((item, index) => paragraphs.push({ text: `${block.ordered ? `${index + 1}.` : "•"}  ${item}` }));
+    else if (block.type === "list") block.items.forEach((item, index) => paragraphs.push({ text: `${block.ordered ? `${index + 1}.` : "•"}  ${item}`, source }));
     else if (block.type === "separator") paragraphs.push({ text: "────────────────────────" });
   }
+  const hyperlinks = [];
   const body = paragraphs.map((paragraph) => {
+    if (paragraph.sectionBreak) return `<w:p><w:pPr><w:sectPr>${coverPicture ? '<w:headerReference w:type="default" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="cover"/>' : ""}<w:type w:val="nextPage"/>${pageSize}${coverMargins}</w:sectPr></w:pPr></w:p>`;
     if (paragraph.picture) return wordPicture(paragraph.picture);
     if (paragraph.type === "table") return wordTable(paragraph);
-    const style = paragraph.style ? `<w:pPr><w:pStyle w:val="${paragraph.style}"/></w:pPr>` : "";
-    const runs = safeText(paragraph.text).split("\n").map((line, index) => `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r>`).join("");
+    const cover = ["Title", "Subtitle"].includes(paragraph.style);
+    const alignment = cover ? "center" : paragraph.source || paragraph.style ? "left" : "both";
+    let spacing = "";
+    if (paragraph.style === "Subtitle") spacing = '<w:spacing w:before="560"/>';
+    else if (!paragraph.style || paragraph.style === "Quote") {
+      spacing = paragraph.source
+        ? '<w:spacing w:after="120" w:line="276" w:lineRule="auto"/>'
+        : '<w:spacing w:after="240" w:line="336" w:lineRule="auto"/>';
+    }
+    const style = `<w:pPr>${paragraph.style ? `<w:pStyle w:val="${paragraph.style}"/>` : ""}${spacing}<w:jc w:val="${alignment}"/></w:pPr>`;
+    const size = paragraph.source ? 18 : paragraph.style === "Title" ? 68 : paragraph.style === "Subtitle" ? 30 : null;
+    const runColor = brand && (cover || paragraph.style?.startsWith("Heading"))
+      ? `<w:color w:val="${paragraph.style === "Subtitle" ? brand.red : brand.blue}"/>` : "";
+    const color = runColor || size ? `<w:rPr>${runColor}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr>` : "";
+    const linkStyle = paragraph.url ? `<w:rPr><w:color w:val="333989"/>${size ? `<w:sz w:val="${size}"/>` : ""}<w:u w:val="single"/></w:rPr>` : "";
+    let runs = safeText(paragraph.text).split("\n").map((line, index) => `${index ? "<w:r><w:br/></w:r>" : ""}<w:r>${linkStyle || color}<w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r>`).join("");
+    if (paragraph.url) {
+      const id = "link" + (hyperlinks.length + 1);
+      hyperlinks.push({ id, url: paragraph.url });
+      runs = `<w:hyperlink xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${id}">${runs}</w:hyperlink>`;
+    }
     return `<w:p>${style}${runs}</w:p>`;
   }).join("");
-  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="header"/><w:footerReference w:type="default" r:id="footer"/>${pageSize}<w:pgMar w:top="2180" w:right="1520" w:bottom="2080" w:left="1520" w:header="860" w:footer="860" w:gutter="0"/><w:pgNumType w:start="1"/></w:sectPr></w:body></w:document>`;
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="22"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/><w:rPr><w:color w:val="65716B"/><w:sz w:val="22"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="480"/><w:spacing w:before="140" w:after="140"/></w:pPr><w:rPr><w:i/><w:color w:val="35634E"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Code"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="19"/></w:rPr></w:style></w:styles>`;
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const footer = metadataFooter(documentData.metadata);
+  const wordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const coverFiles = coverPicture ? [
+    ["word/header2.xml", `<w:hdr xmlns:w="${wordNamespace}">${wordPicture(coverPicture)}</w:hdr>`],
+    ["word/_rels/header2.xml.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="img${coverPicture.id}" Type="${relationships}/image" Target="media/cover.jpg"/></Relationships>`],
+    ["word/media/cover.jpg", coverBytes],
+  ] : [];
+  const headerXml = `<w:hdr xmlns:w="${wordNamespace}"><w:p><w:r><w:rPr><w:b/><w:color w:val="333989"/><w:sz w:val="20"/></w:rPr><w:t>${xmlEscape(documentData.title)}</w:t></w:r></w:p></w:hdr>`;
+  const footerXml = `<w:ftr xmlns:w="${wordNamespace}"><w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="8866"/></w:tabs></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>${xmlEscape(footer || brand?.caption || "Médiathèque")}</w:t><w:tab/><w:t xml:space="preserve">Page </w:t></w:r><w:fldSimple w:instr="PAGE"/></w:p></w:ftr>`;
   const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
   return storedZip([
-    ["[Content_Types].xml", contentTypes.replace("</Types>", '<Default Extension="jpg" ContentType="image/jpeg"/></Types>')],
+    ["[Content_Types].xml", contentTypes.replace("</Types>", '<Default Extension="jpg" ContentType="image/jpeg"/>' +
+      (coverPicture ? '<Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : "") +
+      '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>')],
     ["_rels/.rels", rootRels],
     ["word/document.xml", documentXml],
+    ["word/header1.xml", headerXml],
+    ...coverFiles,
+    ["word/footer1.xml", footerXml],
     ["word/styles.xml", stylesXml],
     ["word/_rels/document.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
-      Array.from(media.values(), m => `<Relationship Id="img${m.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${m.id}.jpg"/>`).join("") + "</Relationships>"],
-    ...Array.from(media.values(), m => [`word/media/image${m.id}.jpg`, m.bytes]),
+      '<Relationship Id="header" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="footer" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' +
+      (coverPicture ? `<Relationship Id="cover" Type="${relationships}/header" Target="header2.xml"/>` : "") +
+      hyperlinks.map(({ id, url }) => `<Relationship Id="${id}" Type="${relationships}/hyperlink" Target="${xmlEscape(url)}" TargetMode="External"/>`).join("") +
+      pictures.map(m => `<Relationship Id="img${m.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${m.id}.jpg"/>`).join("") + "</Relationships>"],
+    ...pictures.map(m => [`word/media/image${m.id}.jpg`, m.bytes]),
   ]);
 }
 
@@ -284,22 +347,87 @@ function wrapText(value, maxLength) {
   return result;
 }
 
-function pdfFor(documentData, media = new Map()) {
+function pdfFor(documentData, media = new Map(), brand) {
+  const margin = 76;
+  const top = 842 - margin - 54;
+  const bottom = margin + 28;
+  const contentWidth = 595 - 2 * margin;
+  const measure = document.createElement("canvas").getContext("2d");
   const pages = [];
+  const pageLinks = [];
+  let links = [];
   let commands = [];
-  let y = 785;
-  const beginPage = () => { commands = []; y = 785; };
-  const finishPage = () => pages.push(commands.join("\n"));
-  const writeLine = (text, style) => {
-    const sizes = { title: 24, description: 11, heading1: 18, heading2: 15, heading3: 12, normal: 11, quote: 11, code: 9, separator: 9 };
-    const fonts = { title: "F2", description: "F3", heading1: "F2", heading2: "F2", heading3: "F2", normal: "F1", quote: "F3", code: "F4", separator: "F1" };
+  let y = top;
+  const beginPage = () => { commands = []; links = []; y = top; };
+  const logo = brand && Array.from(brand.bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  const finishPage = () => {
+    const cover = pages.length === 0;
+    const decoration = brand ? [
+      "q 0.90 0.15 0.31 rg 0 842 m 42 842 l 28 803 l 0 798 l h f Q",
+      "q 0.96 0.61 0.11 rg 555 842 m 595 842 l 595 802 l h f Q",
+      `q 68 0 0 27 459 803 cm\nBI /W ${brand.width} /H ${brand.height} /BPC 8 /CS /RGB /F [/AHx /DCT] ID\n${logo}>\nEI Q`
+    ] : [];
+    const running = cover ? [] : [
+      `q 0.8 G 0.5 w ${margin} 760 m ${margin + contentWidth} 760 l S ${margin} 60 m ${margin + contentWidth} 60 l S Q`,
+      `BT /F2 10 Tf ${margin} 773 Td ${pdfLiteral(runningTitle)} Tj ET`,
+      `BT /F1 9 Tf ${margin} 43 Td ${pdfLiteral(metadataFooter(documentData.metadata) || brand?.caption || "Médiathèque")} Tj ET`,
+      `BT /F1 9 Tf ${margin + contentWidth - 46} 43 Td ${pdfLiteral("Page " + pages.length)} Tj ET`
+    ];
+    const coverColors = cover ? [
+      "q 0.96 0.96 0.99 rg 0 0 595 842 re f Q",
+      "q 0.90 0.15 0.31 rg 0 842 m 188 842 l 149 686 l 0 660 l h f Q",
+      "q 0.96 0.61 0.11 rg 395 842 m 595 842 l 595 744 l 554 703 l h f Q",
+      "q 0.20 0.224 0.537 rg 0 0 m 595 0 l 595 74 l 0 126 l h f Q"
+    ] : [];
+    const coverLogo = brand ? ["q 260 0 0 103.4 167.5 505 cm /CoverLogo Do Q"] : [];
+    pages.push([...coverColors, ...(cover ? coverLogo : decoration), ...running, ...commands].join("\n"));
+    pageLinks.push(links);
+  };
+  measure.font = "bold 10px Arial";
+  const fullTitle = safeText(documentData.title).replace(/\s+/g, " ").trim();
+  let runningTitle = fullTitle;
+  while (measure.measureText(runningTitle + "…").width > contentWidth) runningTitle = runningTitle.slice(0, -1);
+  if (runningTitle !== fullTitle) runningTitle += "…";
+  const writeLine = (text, style, url) => {
+    const sizes = { title: 34, subtitle: 15, description: 11, heading1: 18, heading2: 15, heading3: 12, normal: 11, quote: 11, code: 9, separator: 9, source: 9 };
+    const fonts = { title: "F2", subtitle: "F1", description: "F3", heading1: "F2", heading2: "F2", heading3: "F2", normal: "F1", quote: "F3", code: "F4", separator: "F1" };
     const size = sizes[style] || 11;
-    const maxLength = Math.max(36, Math.floor(475 / (size * 0.53)));
-    const wrapped = wrapText(text, maxLength);
+    const font = fonts[style] || "F1";
+    measure.font = `${font === "F2" ? "bold " : font === "F3" ? "italic " : ""}${size}px ${font === "F4" ? "Courier New" : "Arial"}`;
+    const widthOf = line => measure.measureText(line).width;
+    const justify = !url && ["normal", "description", "quote"].includes(style);
+    const wrapped = [];
+    for (const paragraph of safeText(text).split(/\r?\n/)) {
+      let line = "";
+      for (const word of paragraph.trim().split(/\s+/)) {
+        const next = line ? line + " " + word : word;
+        if (widthOf(next) <= contentWidth) {
+          line = next;
+          continue;
+        }
+        if (line) wrapped.push({ line, justify });
+        line = "";
+        for (const character of word) {
+          if (widthOf(line + character) > contentWidth) {
+            wrapped.push({ line, justify: false });
+            line = "";
+          }
+          line += character;
+        }
+      }
+      wrapped.push({ line, justify: false });
+    }
     if (["title", "heading1", "heading2", "heading3"].includes(style)) y -= style === "title" ? 8 : 7;
-    for (const line of wrapped) {
-      if (y < 55) { finishPage(); beginPage(); }
-      commands.push(`BT /${fonts[style] || "F1"} ${size} Tf 58 ${y} Td ${pdfLiteral(line)} Tj ET`);
+    if (style === "title") y = 421 + (wrapped.length - 1) * size * 0.75 - size * 0.35;
+    for (const row of wrapped) {
+      if (y - size * 0.25 < bottom) { finishPage(); beginPage(); }
+      const color = brand && (style === "title" || style.startsWith("heading")) ? "0.20 0.224 0.537 rg " : "";
+      const gaps = row.line.split(" ").length - 1;
+      const spacing = row.justify && gaps ? Math.max(0, (contentWidth - widthOf(row.line)) / gaps) : 0;
+      const x = style === "title" || style === "subtitle"
+        ? margin + (contentWidth - widthOf(row.line)) / 2 : margin;
+      commands.push(`q ${color}BT /${font} ${size} Tf ${spacing.toFixed(4)} Tw ${x} ${y} Td ${pdfLiteral(row.line)} Tj ET Q`);
+      if (url && row.line) links.push({ url, rect: [x, y - size * .25, x + Math.min(contentWidth, widthOf(row.line)), y + size] });
       y -= Math.max(14, size * 1.5);
     }
     y -= style === "normal" || style === "description" ? 5 : 8;
@@ -310,7 +438,7 @@ function pdfFor(documentData, media = new Map()) {
     // A4 portrait: split very wide tables into bands to keep the text readable.
     for (let start = 0; start < table.headers.length; start += 6) {
       const columns = Math.min(6, table.headers.length - start);
-      const width = 475 / columns;
+      const width = contentWidth / columns;
       const maxChars = Math.floor((width - 8) / 5.4); // 9 pt Courier
       function cellLines(row) {
         return row.slice(start, start + columns).map(cell =>
@@ -321,7 +449,7 @@ function pdfFor(documentData, media = new Map()) {
       function draw(lines, offset, count, isHeader) {
         const height = count * 12 + 6;
         lines.forEach((cell, column) => {
-          const x = 58 + column * width;
+          const x = margin + column * width;
           const rect = `${x} ${y - height} ${width} ${height} re`;
           if (isHeader) commands.push(`q 0.92 g ${rect} f Q`);
           commands.push(`q 0.7 G 0.5 w ${rect} S Q`);
@@ -335,12 +463,12 @@ function pdfFor(documentData, media = new Map()) {
       function writeRow(lines, isHeader) {
         const length = Math.max(...lines.map(cell => cell.length));
         for (let offset = 0; offset < length;) {
-          if (y < 76) {
+          if (y - bottom < 18) {
             finishPage();
             beginPage();
-            if (!isHeader && headerHeight <= 56) draw(header, 0, headerHeight, true);
+            if (!isHeader && headerHeight * 12 + 24 <= top - bottom) draw(header, 0, headerHeight, true);
           }
-          const count = Math.min(length - offset, Math.floor((y - 56) / 12));
+          const count = Math.min(length - offset, Math.floor((y - bottom - 6) / 12));
           draw(lines, offset, count, isHeader);
           offset += count;
         }
@@ -352,17 +480,29 @@ function pdfFor(documentData, media = new Map()) {
   }
 
   writeLine(documentData.title, "title");
-  if (documentData.description) writeLine(documentData.description, "description");
+  if (documentData.description) {
+    y -= 18;
+    writeLine(documentData.description, "subtitle");
+  }
+  finishPage();
+  beginPage();
+  let sourcesLevel;
   for (const block of usableContent(documentData, true)) {
-    if (block.type === "heading") writeLine(block.text, `heading${block.level}`);
+    const textStyle = sourcesLevel ? "source" : "normal";
+    if (block.type === "heading") {
+      if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
+      if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) sourcesLevel = block.level;
+      writeLine(block.text, `heading${block.level}`);
+    }
     else if (media.has(block)) {
       const picture = media.get(block);
-      const scale = Math.min(475 / picture.width, 640 / picture.height, 1);
+      const scale = Math.min(contentWidth / picture.width, (top - bottom - 32) / picture.height);
       const w = picture.width * scale, h = picture.height * scale;
-      if (y - h < 75) { finishPage(); beginPage(); }
+      const x = margin + (contentWidth - w) / 2;
+      if (y - h < bottom + 32) { finishPage(); beginPage(); }
       y -= h;
       const hex = Array.from(picture.bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-      commands.push(`q ${w} 0 0 ${h} 58 ${y} cm\nBI /W ${picture.width} /H ${picture.height} /BPC 8 /CS /RGB /F [/AHx /DCT] ID\n${hex}>\nEI Q`);
+      commands.push(`q ${w} 0 0 ${h} ${x} ${y} cm\nBI /W ${picture.width} /H ${picture.height} /BPC 8 /CS /RGB /F [/AHx /DCT] ID\n${hex}>\nEI Q`);
       y -= 16;
       if (picture.caption) writeLine(picture.caption, "description");
     }
@@ -372,15 +512,15 @@ function pdfFor(documentData, media = new Map()) {
     }
     else if (block.type === "table") writeTable(block);
     else if (block.type === "image" && (block.caption || block.alt)) writeLine(block.caption || block.alt, "normal");
-    else if (block.type === "paragraph") writeLine(block.text, "normal");
-    else if (block.type === "link") writeLine(`${block.text}: ${block.url}`, "normal");
+    else if (block.type === "paragraph") writeLine(block.text, textStyle);
+    else if (block.type === "link") writeLine(`${block.text}: ${block.url}`, textStyle, block.url);
     else if (block.type === "quote") writeLine(`“${block.text}”`, "quote");
     else if (block.type === "code") writeLine(block.text, "code");
-    else if (block.type === "list") block.items.forEach((item, index) => writeLine(`${block.ordered ? `${index + 1}.` : "•"}  ${item}`, "normal"));
+    else if (block.type === "list") block.items.forEach((item, index) => writeLine(`${block.ordered ? `${index + 1}.` : "•"}  ${item}`, textStyle));
     else if (block.type === "separator") writeLine("────────────────────────", "separator");
     y -= 5;
   }
-  finishPage();
+  if (commands.length) finishPage();
 
   const objects = [];
   const setObject = (number, content) => { objects[number] = content; };
@@ -390,11 +530,23 @@ function pdfFor(documentData, media = new Map()) {
   setObject(5, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
   setObject(6, "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
   const pageRefs = [];
+  const logoObject = 7 + pages.length * 2;
+  if (brand) {
+    const stream = logo + ">";
+    setObject(logoObject, `<< /Type /XObject /Subtype /Image /Width ${brand.width} /Height ${brand.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Mask [240 255 240 255 240 255] /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+  }
+  let annotationId = logoObject + Number(Boolean(brand));
   pages.forEach((content, index) => {
     const pageObject = 7 + index * 2;
     const streamObject = pageObject + 1;
     pageRefs.push(`${pageObject} 0 R`);
-    setObject(pageObject, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ${streamObject} 0 R >>`);
+    const resources = index === 0 && brand ? ` /XObject << /CoverLogo ${logoObject} 0 R >>` : "";
+    const annotations = pageLinks[index].map(({ url, rect }) => {
+      const id = annotationId++;
+      setObject(id, `<< /Type /Annot /Subtype /Link /Rect [${rect.join(" ")}] /Border [0 0 0] /A << /S /URI /URI ${pdfLiteral(new URL(url).href)} >> >>`);
+      return `${id} 0 R`;
+    });
+    setObject(pageObject, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >>${resources} >> /Contents ${streamObject} 0 R${annotations.length ? " /Annots [" + annotations.join(" ") + "]" : ""} >>`);
     setObject(streamObject, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
   });
   setObject(2, `<< /Type /Pages /Kids [${pageRefs.join(" ")}] /Count ${pages.length} >>`);
@@ -413,51 +565,52 @@ function pdfFor(documentData, media = new Map()) {
 }
 
 async function pngFor(documentData) {
-  const { toBlob } = await import("https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/+esm");
-  const stage = document.createElement("div");
-  stage.setAttribute("x-ignore", "");
-  stage.setAttribute("aria-hidden", "true");
-  stage.inert = true;
-  stage.style.cssText = "position:absolute;top:0;left:-10000px;width:840px";
-  for (const block of documentData.content) {
-    if (block.type === "table") stage.style.width = Math.max(parseFloat(stage.style.width), block.headers.length * 110 + 48) + "px";
-  }
-  const page = document.createElement("article");
-  page.className = "support-png p-4 bg-white text-dark";
-  page.innerHTML = htmlFor(documentData, "@body");
-  page.querySelectorAll("button").forEach(button => button.remove());
-  stage.append(page);
-  document.body.append(stage);
+  const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+  const pdfjs = await import(base + "build/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = base + "build/pdf.worker.min.mjs";
+  const brand = await loadKonexioBrand();
+  const pdf = pdfFor(documentData, await embeddedMedia(documentData), brand);
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(await pdf.arrayBuffer()),
+    standardFontDataUrl: base + "standard_fonts/",
+  });
+  const canvas = document.createElement("canvas");
+  const tile = document.createElement("canvas");
   try {
-    await document.fonts.ready;
-    await Promise.all(Array.from(page.querySelectorAll("img"), image => image.decode()));
-    for (const view of page.querySelectorAll("[data-graph]")) {
-      const graph = await renderDiagram(view, JSON.parse(view.dataset.graph));
-      try {
-        const image = new Image();
-        image.alt = view.getAttribute("aria-label");
-        image.style.cssText = "display:block;max-width:100%;max-height:32rem;margin:auto";
-        image.src = graph.png(diagramPngOptions());
-        await image.decode();
-        view.replaceWith(image);
-      } finally {
-        graph.destroy();
-      }
+    const file = await task.promise;
+    const first = await file.getPage(1);
+    const paper = first.getViewport({ scale: 1 });
+    const scale = Math.min(2, 16000 / (paper.height * file.numPages),
+      Math.sqrt(16000000 / (paper.width * paper.height * file.numPages)));
+    const width = Math.max(1, Math.floor(paper.width * scale));
+    const height = Math.max(1, Math.floor(paper.height * scale));
+    canvas.width = tile.width = width;
+    tile.height = height;
+    canvas.height = height * file.numPages;
+    const output = canvas.getContext("2d", { alpha: false });
+    const context = tile.getContext("2d", { alpha: false });
+    for (let number = 1; number <= file.numPages; number++) {
+      const page = number === 1 ? first : await file.getPage(number);
+      const viewport = page.getViewport({ scale: Math.min(width / paper.width, height / paper.height) });
+      await page.render({ canvasContext: context, viewport, background: "#ffffff" }).promise;
+      output.drawImage(tile, 0, (number - 1) * height);
+      page.cleanup();
     }
-    const pixelRatio = Math.min(2, 16000 / Math.max(page.scrollHeight, page.scrollWidth));
-    const blob = await toBlob(page, { pixelRatio, backgroundColor: "#ffffff", skipFonts: true });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     if (!blob?.size) throw new Error("Impossible de créer l’image du support.");
     return blob;
   } finally {
-    stage.remove();
+    canvas.width = tile.width = 0;
+    await task.destroy();
   }
 }
 
 async function blobFor(documentData, format) {
-  if ((format === "html" || format === "png") && documentData.content.some(block => block.type === "chart")) {
+  if (format === "pptx") return powerpointFor(documentData);
+  if (format === "html") {
     const content = [];
     for (const block of documentData.content) {
-      if (block.type === "chart") {
+      if (block.type === "chart" || block.type === "diagram") {
         const image = await visualImage(block);
         content.push({ type: "image", src: image.src, alt: block.title, caption: block.title });
       } else content.push(block);
@@ -465,10 +618,11 @@ async function blobFor(documentData, format) {
     documentData = { ...documentData, content };
   }
   if (format === "png") return pngFor(documentData);
-  if (format === "md") return new Blob([markdownFor(documentData)], { type: "text/markdown;charset=utf-8" });
-  if (format === "html") return new Blob([htmlFor(documentData)], { type: "text/html;charset=utf-8" });
-  if (format === "pdf") return pdfFor(documentData, await embeddedMedia(documentData));
-  if (format === "docx") return docxFor(documentData, await embeddedMedia(documentData));
+  if (format === "md") return new Blob([`![Konexio](<${new URL(konexio.logo, document.baseURI).href}>)\n\n`, markdownFor(documentData)], { type: "text/markdown;charset=utf-8" });
+  const brand = await loadKonexioBrand();
+  if (format === "html") return new Blob([htmlFor(documentData, "@page", brand)], { type: "text/html;charset=utf-8" });
+  if (format === "pdf") return pdfFor(documentData, await embeddedMedia(documentData), brand);
+  if (format === "docx") return docxFor(documentData, await embeddedMedia(documentData), brand, await wordCover(brand));
   throw new Error("Format non reconnu.");
 }
 

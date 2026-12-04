@@ -6,13 +6,60 @@
   <title><%= it.document.title %></title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/yeti/bootstrap.min.css">
   <style>
-    .document-paragraph,.document-quote{white-space:pre-wrap}.document-content{min-width:0;overflow-wrap:anywhere}.document-content pre{max-width:100%;overflow:auto}footer{font-size:.875rem}
-    @media print{.container{max-width:none!important}.document-footer{break-inside:avoid}}
+    body { margin: 0; background: #e9edf4; }
+    .sheet { box-sizing: border-box; max-width: 210mm; margin: 1.5rem auto; background: white; }
+    .cover {
+      position: relative; isolation: isolate; overflow: hidden; min-height: 297mm;
+      display: grid; align-content: center; text-align: center;
+      padding: 27mm; background: #f5f5fc; color: #333989;
+    }
+    .cover::before, .cover::after, .cover-accent { content: ""; position: absolute; z-index: -1; }
+    .cover::before { inset: 0 auto auto 0; width: 32%; height: 22%; background: #e6264e; clip-path: polygon(0 0,100% 0,79% 86%,0 100%); }
+    .cover::after { inset: 0 0 auto auto; width: 34%; height: 17%; background: #f59b1d; clip-path: polygon(0 0,100% 0,100% 71%,80% 100%); }
+    .cover-accent { inset: auto 0 0; height: 15%; background: #333989; clip-path: polygon(0 0,100% 42%,100% 100%,0 100%); }
+    .cover-logo { width: min(100%, 92mm); height: auto; margin: 0 auto 2rem; mix-blend-mode: multiply; }
+    .cover h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 750; overflow-wrap: anywhere; }
+    .cover p { margin: 2rem 0 0; font-size: 1.15rem; }
+    .reading { padding: 20mm 27mm; overflow-wrap: anywhere; }
+    .reading-header { border-bottom: 1px solid #c9cbd7; color: #333989; font-weight: bold; padding-bottom: .6rem; }
+    .document-content { margin: 2.5rem 0; }
+    .document-paragraph, .document-quote { white-space: pre-wrap; text-align: justify; }
+    .document-content figure img { width: 100%; }
+    .document-content pre { white-space: pre-wrap; }
+    .document-content h2, .document-content h3 { color: #333989; }
+    .document-content .source-text { text-align: start; font-size: .82em; }
+    footer { font-size: .875rem; }
+    @media (max-width: 575px) {
+      .sheet { margin: 0 auto; }
+      .cover { min-height: 100svh; padding: 4rem 1.5rem; }
+      .reading { padding: 2rem 1.25rem; }
+    }
+    @page { size: A4; margin: 17mm 27mm; }
+    @page cover { margin: 0; }
+    @media print {
+      body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .sheet { margin: 0; max-width: none; }
+      .cover { page: cover; min-height: 296mm; padding: 27mm; break-after: page; }
+      .reading { padding: 0; }
+      .document-content h2, .document-content h3 { break-after: avoid; }
+      figure, footer { break-inside: avoid; }
+      figure img { max-height: 215mm; object-fit: contain; }
+    }
   </style>
 </head>
-<body class="bg-body text-body">
-  <main class="container py-5">
-    <%~ include("@body", it) %>
+<body>
+  <main>
+    <section class="sheet cover" aria-label="Page de garde">
+      <div class="cover-accent" aria-hidden="true"></div>
+      <% if (it.header.brand) { %><img class="cover-logo" src="<%= it.header.brand.data %>" alt="Konexio"><% } %>
+      <h1><% if (it.header.icon) { %><img src="<%= it.header.icon %>" alt="" style="width:1em;height:1em;object-fit:contain"> <% } %><%= it.document.title %></h1>
+      <% if (it.document.description) { %><p><%= it.document.description %></p><% } %>
+    </section>
+    <section class="sheet reading" aria-label="Contenu du document">
+      <header class="reading-header"><%= it.document.title %></header>
+      <article class="document-content"><%~ include("@blocks", { blocks: it.content }) %></article>
+      <%~ include("@footer", it.footer) %>
+    </section>
   </main>
 </body>
 </html>

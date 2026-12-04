@@ -90,14 +90,47 @@ async function embeddedMedia(doc) {
   return media;
 }
 
-function wordPicture({ id, width, height, caption }) {
-  const scale = Math.min(9525, 6000000 / width, 8400000 / height);
-  const size = `cx="${Math.round(width * scale)}" cy="${Math.round(height * scale)}"`;
-  return `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
-    <wp:extent ${size}/><wp:docPr id="${id}" name="Visuel ${id}" descr="${xmlEscape(caption)}"/>
+async function wordCover(brand, wide = false) {
+  const image = new Image();
+  image.src = brand.data;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = wide ? 1600 : 1190;
+  canvas.height = wide ? 900 : 1684;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(canvas.width / 595, canvas.height / 842);
+  ctx.fillStyle = "#F5F5FC";
+  ctx.fillRect(0, 0, 595, 842);
+  const polygon = (color, points) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fill();
+  };
+  polygon("#" + brand.red, [[0, 0], [188, 0], [149, 156], [0, 182]]);
+  polygon("#" + brand.orange, [[395, 0], [595, 0], [595, 98], [554, 139]]);
+  polygon("#" + brand.blue, [[0, 842], [595, 842], [595, 768], [0, 716]]);
+  ctx.globalCompositeOperation = "multiply";
+  if (wide) ctx.drawImage(image, 224, 167, 147, 104);
+  else ctx.drawImage(image, 167.5, 233.6, 260, 103.4);
+  const jpeg = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .95));
+  return new Uint8Array(await jpeg.arrayBuffer());
+}
+
+function wordPicture({ id, width, height, caption, pageBackground }) {
+  const scale = Math.min(5629910 / width, 8400000 / height);
+  const pictureWidth = pageBackground ? 7560000 : Math.round(width * scale);
+  const pictureHeight = pageBackground ? 10692000 : Math.round(height * scale);
+  const size = `cx="${pictureWidth}" cy="${pictureHeight}"`;
+  const frame = pageBackground ? "anchor" : "inline";
+  const anchor = pageBackground ? ' simplePos="0" relativeHeight="0" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"' : "";
+  const position = pageBackground ? '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>' : "";
+  return `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:${frame} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"${anchor}>
+    ${position}<wp:extent ${size}/>${pageBackground ? "<wp:wrapNone/>" : ""}<wp:docPr id="${id}" name="Visuel ${id}" descr="${xmlEscape(caption)}"/>
     <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
     <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="image${id}.jpg"/><pic:cNvPicPr/></pic:nvPicPr>
     <pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="img${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
     <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${size}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>
-    </a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+    </a:graphicData></a:graphic></wp:${frame}></w:drawing></w:r></w:p>`;
 }
