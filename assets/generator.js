@@ -99,12 +99,10 @@ function htmlFor(documentData, template = "@page", brand) {
   if (!eta) throw new Error("Les modèles Eta ne sont pas chargés.");
   let sourcesLevel;
   const content = usableContent(documentData, template === "@body").map(block => {
-    if (template === "@page") {
-      if (block.type === "heading") {
-        if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
-        if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) sourcesLevel = block.level;
-      } else if (sourcesLevel) block = { ...block, sourceText: true };
-    }
+    if (block.type === "heading") {
+      if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
+      if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) sourcesLevel = block.level;
+    } else if (sourcesLevel) block = { ...block, sourceText: true };
     if (block.type === "image") return { ...block, src: new URL(block.src, document.baseURI).href };
     if (block.type === "heading" && block.icon) return { ...block, icon: new URL(block.icon, document.baseURI).href };
     return block;
@@ -692,7 +690,10 @@ document.addEventListener("alpine:init", () => {
       this.setStatus(`Ouverture de l’aperçu : ${item.title}…`);
       try {
         const documentData = await loadDocument(item);
-        this.previewHtml = htmlFor(documentData, "@body");
+        this.previewHtml = htmlFor(documentData, "@body", {
+          ...konexio,
+          data: new URL(konexio.logo, document.baseURI).href,
+        });
         this.selectedDocument = item;
         this.setStatus(`Aperçu HTML affiché : ${item.title}`);
         this.$nextTick(() => document.querySelector(".back-button")?.focus({ preventScroll: true }));
