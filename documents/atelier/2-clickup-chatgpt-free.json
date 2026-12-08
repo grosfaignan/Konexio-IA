@@ -3,7 +3,7 @@
   "metadata": {
     "date": "2026-12-08",
     "statut": "Mis à jour",
-    "version": "2.0",
+    "version": "2.1",
     "sources": [
       {
         "title": "ClickUp — fonctionnalités principales",
@@ -18,8 +18,12 @@
         "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server-1"
       },
       {
-        "title": "ClickUp — tâches récurrentes",
-        "url": "https://help.clickup.com/hc/en-us/articles/6309885016471-Use-recurring-tasks"
+        "title": "ClickUp — applications sur tous les appareils",
+        "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
+      },
+      {
+        "title": "ClickUp — consulter les tâches sur mobile",
+        "url": "https://help.clickup.com/hc/en-us/articles/15147409985559-Intro-to-mobile-tasks"
       },
       {
         "title": "OpenAI — inscription et accès à ChatGPT",
@@ -36,13 +40,14 @@
     ]
   },
   "title": "Pilotage de ClickUp par ChatGPT",
-  "description": "Guide d’initiation en sept sections : ClickUp, ChatGPT, connecteur MCP, premiers usages et planification d’une tâche.",
+  "description": "Support Konexio en huit diapositives : découverte de ClickUp, compte, connecteur MCP, usages, tâche planifiée et vérification sur mobile.",
   "category": "Outils numériques",
   "filename": "pilotage-clickup-par-chatgpt",
   "content": [
     {
       "type": "paragraph",
-      "text": "Ce guide explique comment utiliser ChatGPT avec ClickUp. Les menus et fonctions peuvent varier selon le compte, le forfait, le rôle et la région ; les procédures ci-dessous renvoient à la documentation officielle consultée le 8 décembre 2026."
+      "text": "Ce guide explique comment utiliser ChatGPT avec ClickUp. Les menus et fonctions peuvent varier selon le compte, le forfait, le rôle et la région ; les procédures ci-dessous renvoient à la documentation officielle consultée le 8 décembre 2026.",
+      "pptx": false
     },
     {
       "type": "heading",
@@ -191,17 +196,15 @@
       "text": "Ouvrez une conversation, sélectionnez l’application ClickUp, puis formulez une demande avec le nom du Workspace, de l’Espace ou de la Liste. ChatGPT n’accède qu’aux données que le compte connecté a le droit de consulter. Pour une création ou une modification, relisez la cible et les champs proposés avant d’autoriser l’action."
     },
     {
-      "type": "table",
-      "caption": "Exemples de demandes et vérifications",
-      "headers": ["Objectif", "Demande à ChatGPT", "Vérification dans ClickUp"],
-      "rows": [
-        ["Découvrir l’organisation", "« Affiche les Espaces et Listes de mon Workspace. »", "Vérifier que la structure affichée correspond à la barre latérale ClickUp."],
-        ["Retrouver du travail", "« Recherche les tâches ouvertes liées au lancement du site. »", "Ouvrir les liens retournés et vérifier statut et échéance."],
-        ["Créer une tâche", "« Crée dans la Liste Marketing une tâche “Relire la page d’accueil”, échéance vendredi, non assignée. »", "Vérifier la Liste, le titre et la date avant de confirmer l’action."],
-        ["Mettre à jour un statut", "« Passe la tâche X à En cours. »", "Vérifier le nom de la tâche et les statuts disponibles dans sa Liste."],
-        ["Préparer un point d’équipe", "« Résume les tâches en retard de la Liste X et relève les blocages. »", "Comparer le résumé aux tâches et commentaires sources."],
-        ["Comprendre un Doc ou un fil", "« Résume le Doc X » ou « Résume les derniers commentaires de la tâche Y. »", "Ouvrir le Doc ou le fil d’origine pour valider le contexte."],
-        ["Préparer une action sans écrire", "« Propose les tâches à créer à partir de ces notes, sans rien modifier dans ClickUp. »", "Relire la proposition, puis demander séparément la création voulue."]
+      "type": "list",
+      "items": [
+        "Découvrir : « Affiche les Espaces et Listes de mon Workspace. » Vérifier la structure dans ClickUp.",
+        "Rechercher : « Trouve les tâches ouvertes liées au lancement du site. » Ouvrir les résultats et contrôler statuts et échéances.",
+        "Créer : « Crée dans la Liste Marketing “Relire la page d’accueil”, échéance vendredi, sans responsable. » Vérifier la cible avant confirmation.",
+        "Mettre à jour : « Passe la tâche X à En cours. » Vérifier le nom de la tâche et le statut de sa Liste.",
+        "Résumer : « Résume les retards et blocages de la Liste X. » Comparer aux tâches et commentaires sources.",
+        "Lire : « Résume le Doc X et les derniers commentaires de la tâche Y. » Ouvrir les sources pour contrôler le contexte.",
+        "Préparer sans écrire : « Propose des tâches à partir de ces notes, sans modifier ClickUp. » Relire puis demander séparément toute création."
       ]
     },
     {
@@ -220,55 +223,70 @@
     },
     {
       "type": "paragraph",
-      "text": "Pour que le travail réapparaisse comme une vraie tâche dans ClickUp, utilisez une tâche récurrente ClickUp. Pour recevoir une relance de ChatGPT, créez une tâche planifiée ChatGPT. La seconde ne modifie ClickUp que si le connecteur est disponible et que l’action est permise lors de l’exécution."
+      "text": "Une tâche planifiée ChatGPT lance un rappel ou un travail récurrent dans ChatGPT. Pour qu’elle agisse sur ClickUp, le connecteur ClickUp doit être accessible et proposé pour cette tâche ; sinon, elle vous rappelle d’effectuer l’action manuellement."
     },
     {
       "type": "heading",
       "level": 3,
-      "text": "Option A — créer une tâche récurrente dans ClickUp"
-    },
-    {
-      "type": "list",
-      "ordered": true,
-      "items": [
-        "Dans ClickUp, créez une tâche ou ouvrez une tâche existante en statut non clôturé.",
-        "Ouvrez le champ de date d’échéance au-dessus de la description.",
-        "Choisissez Set recurring / Définir une récurrence dans la fenêtre de date.",
-        "Choisissez la date, la fréquence (jour, semaine, mois ou règle personnalisée) et les options de récurrence.",
-        "Choisissez si la tâche se répète à la clôture ou selon le calendrier, et si une nouvelle tâche doit être créée.",
-        "Sélectionnez Save / Enregistrer, puis contrôlez la prochaine échéance dans la tâche."
-      ]
-    },
-    {
-      "type": "heading",
-      "level": 3,
-      "text": "Option B — programmer un rappel dans ChatGPT gratuit"
+      "text": "Programmer une tâche ChatGPT gratuite liée à ClickUp"
     },
     {
       "type": "list",
       "ordered": true,
       "items": [
         "Dans ChatGPT, ouvrez Scheduled / Tâches planifiées dans la barre latérale, puis New task / Nouvelle tâche.",
-        "Donnez une consigne claire, par exemple : « Chaque lundi, rappelle-moi de vérifier dans ClickUp les tâches en retard de la Liste Marketing. »",
+        "Donnez une consigne claire, par exemple : « Chaque lundi, consulte dans ClickUp la Liste Marketing et prépare un résumé des tâches en retard. Si ClickUp n’est pas accessible, rappelle-moi de le faire manuellement. »",
         "Choisissez une exécution unique ou une répétition au plus une fois par jour ; le forfait gratuit permet jusqu’à trois tâches actives.",
         "Sur le forfait gratuit, choisissez la période proposée (matin, après-midi ou soir) : une heure exacte nécessite un forfait admissible.",
-        "Enregistrez, vérifiez l’élément dans Scheduled et activez les notifications dans Paramètres si vous souhaitez recevoir le rappel."
+        "Si l’interface permet de sélectionner ClickUp comme application pour cette tâche, vérifiez le Workspace et les permissions ; sinon, gardez la consigne comme rappel.",
+        "Enregistrez, vérifiez la tâche dans Scheduled et activez les notifications dans Paramètres si vous souhaitez recevoir le rappel."
       ]
     },
     {
       "type": "callout",
       "variant": "attention",
-      "text": "Les tâches planifiées de ChatGPT Free sont utiles pour obtenir un rappel ou préparer un point récurrent. OpenAI ne garantit pas que le connecteur ClickUp soit utilisable dans chaque tâche planifiée. Les déclencheurs événementiels ne sont pas disponibles sur Free. Pour créer automatiquement une nouvelle tâche ClickUp à échéance régulière, utilisez la récurrence ClickUp ou vérifiez que ClickUp est explicitement sélectionnable et autorisé dans la tâche ChatGPT."
-    },
-    {
-      "type": "link",
-      "text": "ClickUp : configurer une tâche récurrente",
-      "url": "https://help.clickup.com/hc/en-us/articles/6309885016471-Use-recurring-tasks"
+      "text": "ChatGPT Free permet jusqu’à trois tâches planifiées actives, avec une seule exécution récurrente par jour au maximum et des plages horaires flexibles. Les tâches déclenchées par un événement d’application ne sont pas disponibles sur Free. Une tâche planifiée ne garantit donc pas à elle seule qu’une tâche ClickUp sera créée ou modifiée : vérifiez la disponibilité du connecteur et l’autorisation d’action."
     },
     {
       "type": "link",
       "text": "OpenAI : créer et gérer les tâches planifiées",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "8. Installer ClickUp sur smartphone et vérifier le travail de la session"
+    },
+    {
+      "type": "paragraph",
+      "text": "Après avoir créé ou modifié une tâche depuis ChatGPT, retrouvez-la dans ClickUp mobile avec le même compte et le même Workspace. La synchronisation permet de consulter sur le téléphone les tâches du Workspace auxquelles votre compte a accès."
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Sur iPhone ou iPad, ouvrez l’App Store ; sur Android, ouvrez Google Play et installez l’application officielle ClickUp.",
+        "Ouvrez l’application, connectez-vous au compte ClickUp utilisé pendant la session ChatGPT et sélectionnez le même Workspace.",
+        "Depuis Accueil ou Mes tâches, recherchez le titre exact de la tâche ; vous pouvez aussi balayer depuis le bord gauche pour ouvrir la hiérarchie.",
+        "Si vous parcourez la hiérarchie, ouvrez l’Espace, le Dossier puis la Liste où la tâche a été créée, et touchez son nom.",
+        "Dans l’onglet Details, contrôlez le titre, le statut, l’échéance et la description ; dans Activity, vérifiez les commentaires ou l’historique.",
+        "Si la tâche n’apparaît pas, vérifiez le Workspace et la Liste sélectionnés, puis relancez la recherche avec le titre exact."
+      ]
+    },
+    {
+      "type": "link",
+      "text": "ClickUp : télécharger l’application officielle",
+      "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
+    },
+    {
+      "type": "link",
+      "text": "ClickUp : consulter les tâches dans l’application mobile",
+      "url": "https://help.clickup.com/hc/en-us/articles/15147409985559-Intro-to-mobile-tasks"
+    },
+    {
+      "type": "link",
+      "text": "ClickUp : utiliser Mes tâches sur mobile",
+      "url": "https://help.clickup.com/hc/en-us/articles/27223328980375-Use-My-Tasks-on-mobile"
     }
   ]
 }

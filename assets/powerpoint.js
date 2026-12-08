@@ -60,14 +60,17 @@ async function powerpointFor(documentData) {
   }
 
   let pendingText = [];
-  let omittedParagraph = false;
+  let sectionSlide;
   function flushText() {
     if (!pendingText.length) return;
-    slide(headings.map(heading => heading.text).join("\n")).addText(pendingText, {
-      x: 1.7, y: 2, w: 9.93, h: 3.65, margin: 0, align: "justify",
+    (sectionSlide || slide(headings.map(heading => heading.text).join("\n"))).addText(pendingText, {
+      x: 1.7, y: 2, w: 9.93, h: 3.95, margin: 0, align: "justify",
       valign: "mid", fontSize: bodyFontSize, color: "173549", fit: "shrink"
     });
     pendingText = [];
+  }
+  function appendText(text, options = {}) {
+    pendingText.push({ text, options: { ...options, breakLine: true } });
   }
 
   const cover = deck.addSlide();
@@ -78,49 +81,58 @@ async function powerpointFor(documentData) {
     x: 2, y: 4.85, w: 9.33, h: 1.1, align: "center", fontSize: 18, fit: "shrink", color: brand.blue,
   });
   for (const block of usableContent(documentData, true)) {
-    if (block.type !== "link") {
-      flushText();
-      omittedParagraph = block.type === "paragraph" && block.pptx === false;
-    }
     if (block.type === "heading") {
       if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
       if (/^(sources|références|bibliographie)\b/i.test(block.text.trim())) {
+        flushText();
         sourcesLevel = block.level;
+        sectionSlide = undefined;
         continue;
       }
+      headings = headings.filter(heading => heading.level < block.level);
+      headings.push(block);
+      if (block.level === 2) {
+        flushText();
+        sectionSlide = slide(block.text);
+      } else if (block.level > 2) {
+        appendText(block.text, { bold: true, color: brand.blue });
+      }
+      continue;
     }
-    if (block.type === "paragraph" && omittedParagraph) continue;
+    if (block.type === "paragraph" && block.pptx === false) continue;
     if (sourcesLevel && !media.has(block) && block.type !== "table") {
       if (block.type === "link") sources.push({ text: block.text + " — " + block.url, options: { hyperlink: { url: block.url }, color: brand.blue, underline: true } });
       else if (block.type === "list") sources.push(...block.items.map(text => ({ text })));
       else if (block.text) sources.push({ text: block.text });
       continue;
     }
-    if (omittedParagraph) continue;
-    if (block.type === "heading") {
-      headings = headings.filter(heading => heading.level < block.level);
-      headings.push(block);
-    } else if (media.has(block)) {
+    if (media.has(block)) {
+      flushText();
       const { width, height, bytes, caption } = media.get(block);
-      const scale = Math.min(9.93 / width, 4.75 / height);
-      slide(caption || headings.at(-1)?.text).addImage({ data: imageData(bytes), x: (13.333 - width * scale) / 2,
-        y: 2 + (4.75 - height * scale) / 2, w: width * scale, h: height * scale, altText: block.alt || caption });
+      if (sectionSlide) {
+        const scale = Math.min(2.8 / width, .75 / height);
+        sectionSlide.addImage({ data: imageData(bytes), x: 9.3 + (2.8 - width * scale) / 2,
+          y: 5.95 + (.75 - height * scale) / 2, w: width * scale, h: height * scale, altText: block.alt || caption });
+      } else {
+        const scale = Math.min(9.93 / width, 4.75 / height);
+        slide(caption || headings.at(-1)?.text).addImage({ data: imageData(bytes), x: (13.333 - width * scale) / 2,
+          y: 2 + (4.75 - height * scale) / 2, w: width * scale, h: height * scale, altText: block.alt || caption });
+      }
     } else if (block.type === "table") {
+      flushText();
       slide(block.caption || headings.at(-1)?.text).addTable([
         block.headers.map(text => ({ text, options: { bold: true, fill: { color: "DCEEF6" } } })),
         ...block.rows
       ], { x: 1.7, y: 2, w: 9.93, fontSize: 13, border: { color: "C3D0D8", pt: .6 },
         slideMargin: [.5, .5, .75, .5], autoPage: true, autoPageRepeatHeader: true, autoPageSlideStartY: 2 });
     } else if (block.type === "list") {
-      pendingText.push({ text: block.items.map((item, index) => (block.ordered ? (index + 1) + ". " : "• ") + item).join("\n") });
+      appendText(block.items.map((item, index) => (block.ordered ? (index + 1) + ". " : "• ") + item).join("\n"));
     } else if (block.type === "callout") {
-      pendingText.push({ text: calloutLabel(block) + " — " + block.text });
+      appendText(calloutLabel(block) + " — " + block.text);
     } else if (block.type === "link") {
-      const previous = pendingText.at(-1);
-      if (previous) previous.options = { ...previous.options, breakLine: true };
-      pendingText.push({ text: block.text, options: { hyperlink: { url: block.url }, color: brand.blue, underline: true } });
+      appendText(block.text, { hyperlink: { url: block.url }, color: brand.blue, underline: true });
     } else if (block.text?.trim()) {
-      pendingText.push({ text: block.text });
+      appendText(block.text);
     }
   }
   flushText();
