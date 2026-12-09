@@ -33,8 +33,9 @@ function isPptxProcessDiagram(block) {
 function addPptxProcessDiagram(page, diagram, deck) {
   const x = 1.7;
   const width = 9.93;
-  const gap = .04;
-  const stageWidth = (width - gap * 3) / 4;
+  const gap = .05;
+  const stageWidth = (width - gap * 3) / 3.04;
+  const step = stageWidth * .68 + gap;
   const y = 2.44;
   const height = 2.38;
   const palette = [
@@ -44,23 +45,44 @@ function addPptxProcessDiagram(page, diagram, deck) {
     { fill: "6F4694" },
   ];
   diagram.nodes.forEach((node, index) => {
-    const stageX = x + index * (stageWidth + gap);
+    const stageX = x + index * step;
     const colors = palette[index];
-    page.addShape(deck.ShapeType.rightArrow, {
-      x: stageX, y, w: stageWidth, h: height,
-      fill: { color: colors.fill }, line: { color: colors.fill, width: 1 },
-    });
+    const points = [
+      [stageX, y],
+      [stageX + stageWidth * .68, y],
+      [stageX + stageWidth, y + height / 2],
+      [stageX + stageWidth * .68, y + height],
+      [stageX, y + height],
+      [stageX + stageWidth * .32, y + height / 2],
+      [stageX, y],
+    ];
+    for (let point = 0; point < points.length - 1; point++) {
+      const [[x1, y1], [x2, y2]] = [points[point], points[point + 1]];
+      const left = Math.min(x1, x2);
+      const top = Math.min(y1, y2);
+      const lineShape = (x2 - x1) * (y2 - y1) < 0 ? deck.ShapeType.lineInv : deck.ShapeType.line;
+      page.addShape(lineShape, {
+        x: left, y: top, w: Math.abs(x2 - x1), h: Math.abs(y2 - y1),
+        line: { color: colors.fill, width: 3.2 },
+      });
+    }
+    const stageCenter = stageX + stageWidth * .66;
+    const labelWidth = step - gap;
     page.addText(node.label, {
-      x: stageX + .04, y: 1.99, w: stageWidth - .08, h: .36, margin: 0,
+      x: stageCenter - labelWidth / 2, y: 1.99, w: labelWidth, h: .36, margin: 0,
       align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.fill, fit: "shrink",
     });
+    page.addShape(deck.ShapeType.roundRect, {
+      x: stageCenter - .76, y: y + .92, w: 1.52, h: .52,
+      fill: { color: "FFFFFF" }, line: { color: colors.fill, width: 1.2 },
+    });
     page.addText(node.marker, {
-      x: stageX + .12, y: y + .85, w: stageWidth * .62, h: .56, margin: 0,
-      align: "center", valign: "mid", fontSize: 18, bold: true, color: "FFFFFF",
+      x: stageCenter - .69, y: y + .97, w: 1.38, h: .42, margin: 0,
+      align: "center", valign: "mid", fontSize: 18, bold: true, color: colors.fill,
       underline: true, hyperlink: { url: node.url }, fit: "shrink",
     });
     page.addText(node.description, {
-      x: stageX + .08, y: 5.02, w: stageWidth - .16, h: 1.22, margin: .03,
+      x: stageCenter - labelWidth / 2, y: 5.02, w: labelWidth, h: 1.22, margin: .03,
       align: "center", valign: "top", fontSize: 13.5, color: "30343B", fit: "shrink",
     });
   });
