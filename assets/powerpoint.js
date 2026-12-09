@@ -38,31 +38,26 @@ function addPptxProcessDiagram(page, diagram, deck) {
   const y = 2.44;
   const height = 2.38;
   const palette = [
-    { fill: "ECEEFA", line: "6670B0" },
-    { fill: "FCEBF0", line: "E690AB" },
-    { fill: "F5ECF5", line: "BA7DB1" },
-    { fill: "ECEEFD", line: "8992D5" },
+    { fill: "333989" },
+    { fill: "E6264E" },
+    { fill: "168D94" },
+    { fill: "6F4694" },
   ];
   diagram.nodes.forEach((node, index) => {
     const stageX = x + index * (stageWidth + gap);
     const colors = palette[index];
-    page.addShape(deck.ShapeType.chevron, {
+    page.addShape(deck.ShapeType.rightArrow, {
       x: stageX, y, w: stageWidth, h: height,
-      fill: { color: colors.fill }, line: { color: colors.line, width: 2.4 },
+      fill: { color: colors.fill }, line: { color: colors.fill, width: 1 },
     });
     page.addText(node.label, {
       x: stageX + .04, y: 1.99, w: stageWidth - .08, h: .36, margin: 0,
-      align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.line, fit: "shrink",
-    });
-    page.addShape(deck.ShapeType.roundRect, {
-      x: stageX + stageWidth / 2 - .73, y: y + .85, w: 1.46, h: .56,
-      fill: { color: "FFFFFF", transparency: 22 },
-      line: { color: colors.line, transparency: 60, width: 1.1 },
+      align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.fill, fit: "shrink",
     });
     page.addText(node.marker, {
-      x: stageX + stageWidth / 2 - .66, y: y + .91, w: 1.32, h: .43, margin: 0,
-      align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.line,
-      hyperlink: { url: node.url }, fit: "shrink",
+      x: stageX + .12, y: y + .85, w: stageWidth * .62, h: .56, margin: 0,
+      align: "center", valign: "mid", fontSize: 18, bold: true, color: "FFFFFF",
+      underline: true, hyperlink: { url: node.url }, fit: "shrink",
     });
     page.addText(node.description, {
       x: stageX + .08, y: 5.02, w: stageWidth - .16, h: 1.22, margin: .03,
