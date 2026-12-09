@@ -63,14 +63,14 @@ async function powerpointFor(documentData) {
   let sectionSlide;
   function flushText() {
     if (!pendingText.length) return;
-    (sectionSlide || slide(headings.map(heading => heading.text).join("\n"))).addText(pendingText, {
+    (sectionSlide || slide(headings.map(heading => heading.text).join("\n"))).addText(pendingText.join("\n\n"), {
       x: 1.7, y: 2, w: 9.93, h: 3.95, margin: 0, align: "justify",
       valign: "mid", fontSize: bodyFontSize, color: "173549", fit: "shrink"
     });
     pendingText = [];
   }
-  function appendText(text, options = {}) {
-    pendingText.push({ text, options: { ...options, breakLine: true } });
+  function appendText(text) {
+    pendingText.push(text);
   }
 
   const cover = deck.addSlide();
@@ -95,15 +95,15 @@ async function powerpointFor(documentData) {
         flushText();
         sectionSlide = slide(block.text);
       } else if (block.level > 2) {
-        appendText(block.text, { bold: true, color: brand.blue });
+        appendText(block.text);
       }
       continue;
     }
     if (block.type === "paragraph" && block.pptx === false) continue;
     if (sourcesLevel && !media.has(block) && block.type !== "table") {
-      if (block.type === "link") sources.push({ text: block.text + " — " + block.url, options: { hyperlink: { url: block.url }, color: brand.blue, underline: true } });
-      else if (block.type === "list") sources.push(...block.items.map(text => ({ text })));
-      else if (block.text) sources.push({ text: block.text });
+      if (block.type === "link") sources.push({ text: block.text, url: block.url });
+      else if (block.type === "list") sources.push(...block.items);
+      else if (block.text) sources.push(block.text);
       continue;
     }
     if (media.has(block)) {
@@ -130,17 +130,24 @@ async function powerpointFor(documentData) {
     } else if (block.type === "callout") {
       appendText(calloutLabel(block) + " — " + block.text);
     } else if (block.type === "link") {
-      appendText(block.text, { hyperlink: { url: block.url }, color: brand.blue, underline: true });
+      sources.push({ text: block.text, url: block.url });
     } else if (block.text?.trim()) {
       appendText(block.text);
     }
   }
   flushText();
   if (sources.length) {
-    const lines = sources.map((source, index) => ({ ...source, options: { ...source.options, breakLine: index < sources.length - 1 } }));
-    slide("Sources").addText(lines, {
-      x: 1.7, y: 2, w: 9.93, h: 4.75, margin: 0, align: "left", valign: "mid",
-      fontSize: 15, color: "173549", fit: "shrink", paraSpaceAfter: 6
+    const sourcePage = slide("Sources");
+    const sourceRowHeight = 4.75 / sources.length;
+    sources.forEach((source, index) => {
+      const sourceText = typeof source === "string" ? source : source.text;
+      sourcePage.addText(sourceText, {
+        x: 1.7, y: 2 + index * sourceRowHeight, w: 9.93, h: sourceRowHeight,
+        margin: 0, align: "left", valign: "mid", fontSize: Math.min(15, sourceRowHeight * 28),
+        color: typeof source === "string" ? "173549" : brand.blue,
+        underline: typeof source === "string" ? false : true,
+        hyperlink: typeof source === "string" ? undefined : { url: source.url }, fit: "shrink"
+      });
     });
   }
   const blob = await deck.write({ outputType: "blob", compression: true });
