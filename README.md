@@ -42,11 +42,10 @@ L’interface utilise Bootstrap 5 et le thème Yeti de Bootswatch. Le balisage s
 ## Développement local
 
 ```powershell
-python scripts/build_catalog.py
-python -m http.server 8000 --directory _site
+node scripts/serve_local.mjs
 ```
 
-Ouvrez ensuite `http://localhost:8000`. La page doit être servie par HTTP pour charger le catalogue et les sources JSON.
+Ouvrez ensuite `http://127.0.0.1:8765`. Le serveur utilise le catalogue préparé dans `_site/catalog.json` et sert les sources JSON et les fichiers de l’espace de travail. La page doit être servie par HTTP pour charger le catalogue et les sources JSON.
 
 ## Publication
 

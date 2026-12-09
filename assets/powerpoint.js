@@ -31,61 +31,68 @@ function isPptxProcessDiagram(block) {
 }
 
 function addPptxProcessDiagram(page, diagram, deck) {
-  const x = 1.7;
-  const width = 9.93;
-  const gap = .05;
-  const stageWidth = (width - gap * 3) / 3.04;
-  const step = stageWidth * .68 + gap;
-  const y = 2.44;
-  const height = 2.38;
-  const palette = [
-    { fill: "333989" },
-    { fill: "E6264E" },
-    { fill: "168D94" },
-    { fill: "6F4694" },
-  ];
+  const x = 1.7, y = 2.45, width = 9.93, height = 3.25;
+  const step = width / diagram.nodes.length;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 390;
+  const ctx = canvas.getContext("2d");
+  const column = canvas.width / diagram.nodes.length;
+  const tip = Math.min(43, column * .2);
   diagram.nodes.forEach((node, index) => {
-    const stageX = x + index * step;
-    const colors = palette[index];
-    const points = [
-      [stageX, y],
-      [stageX + stageWidth * .68, y],
-      [stageX + stageWidth, y + height / 2],
-      [stageX + stageWidth * .68, y + height],
-      [stageX, y + height],
-      [stageX + stageWidth * .32, y + height / 2],
-      [stageX, y],
-    ];
-    for (let point = 0; point < points.length - 1; point++) {
-      const [[x1, y1], [x2, y2]] = [points[point], points[point + 1]];
-      const left = Math.min(x1, x2);
-      const top = Math.min(y1, y2);
-      const lineShape = (x2 - x1) * (y2 - y1) < 0 ? deck.ShapeType.lineInv : deck.ShapeType.line;
-      page.addShape(lineShape, {
-        x: left, y: top, w: Math.abs(x2 - x1), h: Math.abs(y2 - y1),
-        line: { color: colors.fill, width: 3.2 },
-      });
-    }
-    const stageCenter = stageX + stageWidth * .66;
-    const labelWidth = step - gap;
-    page.addText(node.label, {
-      x: stageCenter - labelWidth / 2, y: 1.99, w: labelWidth, h: .36, margin: 0,
-      align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.fill, fit: "shrink",
-    });
-    page.addShape(deck.ShapeType.roundRect, {
-      x: stageCenter - .76, y: y + .92, w: 1.52, h: .52,
-      fill: { color: "FFFFFF" }, line: { color: colors.fill, width: 1.2 },
-    });
-    page.addText(node.marker, {
-      x: stageCenter - .69, y: y + .97, w: 1.38, h: .42, margin: 0,
-      align: "center", valign: "mid", fontSize: 18, bold: true, color: colors.fill,
-      underline: true, hyperlink: { url: node.url }, fit: "shrink",
-    });
-    page.addText(node.description, {
-      x: stageCenter - labelWidth / 2, y: 5.02, w: labelWidth, h: 1.22, margin: .03,
-      align: "center", valign: "top", fontSize: 13.5, color: "30343B", fit: "shrink",
-    });
+    const left = index * column + 4;
+    const right = (index + 1) * column - 4;
+    const last = index === diagram.nodes.length - 1;
+    const points = [[left, 0], [right, 0]];
+    if (!last) points.push([right + tip, canvas.height / 2]);
+    points.push([right, canvas.height], [left, canvas.height]);
+    if (index) points.push([left + tip, canvas.height / 2]);
+    ctx.beginPath();
+    points.forEach(([px, py], point) => point ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    ctx.closePath();
+    ctx.fillStyle = arrowStepColor(index, diagram.nodes.length);
+    ctx.fill();
+    const gloss = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gloss.addColorStop(0, "rgba(255,255,255,.14)");
+    gloss.addColorStop(.46, "rgba(255,255,255,.06)");
+    gloss.addColorStop(.47, "transparent");
+    gloss.addColorStop(1, "rgba(0,0,0,.16)");
+    ctx.fillStyle = gloss;
+    ctx.fill();
   });
+  page.addImage({ data: canvas.toDataURL(), x, y, w: width, h: height, altText: diagram.title });
+  diagram.nodes.forEach((node, index) => {
+    const inset = index ? Math.min(.42, step * .24) : Math.min(.12, step * .1);
+    const left = x + index * step + inset;
+    const textWidth = step - inset - Math.min(.12, step * .1);
+    const common = { x: left, w: textWidth, margin: 0, align: "center", valign: "mid", color: "FFFFFF", bold: true, fit: "shrink" };
+    if (node.runs) {
+      page.addText(node.runs, { ...common, y: y + .22, h: height - .44, fontSize: 14 });
+    } else {
+      page.addText(node.label, { ...common, y: y + .33, h: .6, fontSize: 17 });
+      page.addText(node.marker, { ...common, y: y + 1.01, h: .42, fontSize: 15, underline: true, hyperlink: { url: node.url } });
+      page.addText(node.description, { ...common, y: y + 1.53, h: 1.28, fontSize: 14 });
+    }
+    const badgeX = x + (index + .5) * step - .2;
+    const badgeY = index % 2 ? y + height - .2 : y - .2;
+    page.addShape(deck.ShapeType.ellipse, { x: badgeX, y: badgeY, w: .4, h: .4, fill: { color: "333989" }, line: { color: "FFFFFF", width: 1.5 } });
+    page.addText(String(index + 1), { x: badgeX, y: badgeY, w: .4, h: .4, margin: 0,
+      align: "center", valign: "mid", fontSize: 13, bold: true, color: "FFFFFF" });
+  });
+}
+
+function powerpointArrowSlides(doc) {
+  const html = new DOMParser().parseFromString(previewListSlides(doc).join(""), "text/html");
+  return Array.from(html.querySelectorAll("section"), section => ({
+    title: section.querySelector("h2")?.textContent.trim() || "",
+    subtitle: section.querySelector("h3")?.textContent.trim() || "",
+    nodes: Array.from(section.querySelectorAll(".web-arrow-text"), item => ({
+      runs: Array.from(item.childNodes, node => ({
+        text: node.textContent,
+        options: node.nodeName === "A" ? { hyperlink: { url: node.href }, color: "FFFFFF", underline: true } : {},
+      })),
+    })),
+  }));
 }
 
 async function powerpointFor(documentData) {
@@ -104,8 +111,9 @@ async function powerpointFor(documentData) {
     title: "Konexio",
     objects: footer ? [{ text: { text: footer, options: { x: .65, y: 7.19, w: 12, h: .22, fontSize: 9, color: "333989", fit: "shrink" } } }] : [],
   });
+  const arrowSlides = powerpointArrowSlides(documentData);
   const customSlides = documentData.pptx?.slides;
-  const media = await embeddedMedia(customSlides
+  const media = arrowSlides.length ? new Map() : await embeddedMedia(customSlides
     ? { content: customSlides.flatMap(page => page.content).filter(block => !isPptxProcessDiagram(block)) }
     : documentData);
   const brand = await loadKonexioBrand();
@@ -148,6 +156,17 @@ async function powerpointFor(documentData) {
   if (documentData.description) cover.addText(documentData.description, {
     x: 2, y: 4.85, w: 9.33, h: 1.1, align: "center", fontSize: 18, fit: "shrink", color: brand.blue,
   });
+  if (arrowSlides.length) {
+    for (const entry of arrowSlides) {
+      const page = slide(entry.title);
+      if (entry.subtitle) page.addText(entry.subtitle, {
+        x: 1.7, y: 1.92, w: 9.93, h: .32, margin: 0, align: "right",
+        fontSize: 15, color: brand.blue, fit: "shrink",
+      });
+      addPptxProcessDiagram(page, entry, deck);
+    }
+    return deck.write({ outputType: "blob", compression: true });
+  }
   if (customSlides) {
     for (const entry of customSlides) {
       const page = slide(entry.title);

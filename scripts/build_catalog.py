@@ -174,16 +174,22 @@ def validate_blocks(blocks: list, section: str) -> None:
             raise ValueError(f"{location} : level doit être 1, 2 ou 3")
         if kind == "list" and "ordered" in block and not isinstance(block["ordered"], bool):
             raise ValueError(f"{location} : ordered doit être un booléen")
+        if kind == "list" and "itemClass" in block and block["itemClass"] != "diagram-arrow":
+            raise ValueError(f"{location} : itemClass doit valoir diagram-arrow")
         if kind == "list" and (
             not isinstance(block.get("items"), list)
             or not block["items"]
             or not all(isinstance(item, str) for item in block["items"])
         ):
             raise ValueError(f"{location} : items doit être une liste non vide de textes")
+        if kind == "list":
+            for item_number, item in enumerate(block["items"], 1):
+                if len(item) > 220:
+                    raise ValueError(f"{location} : puce {item_number}, {len(item)} caractères pour un maximum de 220")
 
 
 
-def build_catalog() -> list[dict[str, str]]:
+def build_catalog() -> list[dict[str, str | bool]]:
     catalog = []
     if not SOURCE.exists():
         return catalog
@@ -201,6 +207,10 @@ def build_catalog() -> list[dict[str, str]]:
                 "category": document["category"],
                 "source": f"documents/{relative.as_posix()}",
                 "filename": str(document.get("filename") or path.stem),
+                "hasPresentation": "pptx" in document or any(
+                    block["type"] == "list" and block.get("itemClass") == "diagram-arrow"
+                    for block in document["content"]
+                ),
             }
         )
     return catalog

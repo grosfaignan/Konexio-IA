@@ -1,5 +1,5 @@
 <header class="border-bottom pb-4"<% if (it.brand) { %> style="border-top:8px solid #<%= it.brand.red %>;padding-top:1rem;background:linear-gradient(135deg,#<%= it.brand.orange %> 50%,transparent 50%) top right / 2.5rem 2.5rem no-repeat"<% } %>>
-  <% if (it.brand) { %><img src="<%= it.brand.data %>" alt="Konexio" width="118" height="47" style="display:block;margin-bottom:1rem"><% } %>
+  <% if (it.brand) { %><a href="<%= it.brand.siteUrl %>" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-bottom:1rem"><img src="<%= it.brand.data %>" alt="Konexio" width="118" height="47"></a><% } %>
   <p class="text-uppercase small fw-semibold text-body-secondary mb-4"><%= it.eyebrow %></p>
   <p><span class="badge text-bg-primary"><%= it.category %></span></p>
   <h1 class="display-5 text-break"<% if (it.brand) { %> style="color:#<%= it.brand.blue %>;font-weight:750"<% } %>><% if (it.icon) { %><img src="<%= it.icon %>" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:-.1em"> <% } %><%= it.title %></h1>

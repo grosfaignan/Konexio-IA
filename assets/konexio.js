@@ -3,6 +3,8 @@ const konexio = {
   red: "E6264E",
   orange: "F59B1D",
   logo: "assets/konexio-logo.jpg",
+  siteUrl: "https://www.konexio.eu/",
+  processColors: ["003D96", "006230", "745400", "9B0024"],
   width: 264,
   height: 105,
 };

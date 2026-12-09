@@ -46,7 +46,7 @@
   "content": [
     {
       "type": "paragraph",
-      "text": "Ce guide explique comment utiliser ChatGPT avec ClickUp. Les menus et fonctions peuvent varier selon le compte, le forfait, le rôle et la région ; les procédures ci-dessous renvoient à la documentation officielle consultée le 8 décembre 2026.",
+      "text": "Cette séance vous apprend à piloter ClickUp avec ChatGPT depuis un Workspace neuf. Vous créerez vos comptes, connecterez ClickUp, puis construirez votre premier projet : un Espace, un dossier, une liste et une tâche. Vous programmerez un rappel de suivi et retrouverez la tâche dans l’application mobile. À chaque étape, vous vérifierez le résultat dans ClickUp.",
       "pptx": false
     },
     {
@@ -61,12 +61,12 @@
     {
       "type": "list",
       "items": [
-        "Planifier le travail avec des tâches, sous-tâches, responsables, priorités et dates.",
-        "Suivre l’avancement avec des statuts et des vues Liste, Tableau, Calendrier ou Gantt selon le forfait.",
-        "Collaborer grâce aux commentaires, notifications, documents et fonctions Chat disponibles.",
-        "Organiser les informations dans des Espaces, Dossiers, Listes et Docs.",
-        "Visualiser l’activité dans des tableaux de bord et suivre le temps selon les fonctions activées.",
-        "Automatiser certaines routines avec les automatisations ou les tâches récurrentes disponibles."
+        "Planifier le travail avec des tâches, des responsables, des priorités et des échéances.",
+        "Suivre l’avancement avec des statuts et des vues adaptées au forfait.",
+        "Collaborer dans les tâches, les commentaires, les Docs et le Chat disponible.",
+        "Organiser le travail dans des Espaces, Dossiers, Listes et Docs.",
+        "Visualiser l’activité avec des tableaux de bord et le suivi du temps disponible.",
+        "Automatiser certaines routines avec les automatisations et tâches récurrentes disponibles."
       ]
     },
     {
@@ -88,9 +88,9 @@
     {
       "type": "list",
       "items": [
-        "ChatGPT est un assistant conversationnel : il peut répondre à des questions, résumer des informations et aider à préparer des actions.",
-        "Un connecteur MCP relie un assistant à des outils externes. Le MCP ClickUp peut rechercher ou modifier des éléments ClickUp après autorisation OAuth, selon les permissions du compte et les outils disponibles.",
-        "Une tâche planifiée est une consigne que ChatGPT exécute une fois ou de façon récurrente. Une tâche récurrente ClickUp, elle, crée ou remet à échéance du travail dans ClickUp : ce sont deux mécanismes différents."
+        "ChatGPT répond aux questions, résume des informations et aide à préparer des actions.",
+        "Le connecteur MCP relie ChatGPT à ClickUp pour rechercher ou agir selon les droits autorisés.",
+        "Une tâche planifiée lance un rappel ou une consigne dans ChatGPT ; une récurrence ClickUp gère une tâche dans ClickUp."
       ]
     },
     {
@@ -111,12 +111,13 @@
     {
       "type": "list",
       "ordered": true,
+      "itemClass": "diagram-arrow",
       "items": [
-        "Ouvrez la page officielle clickup.com/signup.",
-        "Choisissez une méthode d’inscription proposée, par exemple e-mail ou Google.",
-        "Saisissez les informations demandées et créez un mot de passe si nécessaire.",
-        "Confirmez votre adresse e-mail si ClickUp vous envoie un message de validation.",
-        "Suivez l’assistant pour nommer votre Workspace et démarrer sur le forfait Free Forever."
+        "Ouvrez clickup.com/signup.",
+        "Choisissez une méthode proposée, comme l’e-mail ou Google.",
+        "Renseignez les informations demandées et créez un mot de passe si nécessaire.",
+        "Confirmez votre adresse e-mail si ClickUp le demande.",
+        "Nommez votre Workspace et terminez la configuration du forfait Free Forever."
       ]
     },
     {
@@ -132,11 +133,12 @@
     {
       "type": "list",
       "ordered": true,
+      "itemClass": "diagram-arrow",
       "items": [
-        "Rendez-vous sur chatgpt.com et sélectionnez Sign up / S’inscrire.",
-        "Choisissez l’option proposée : e-mail, Google, Apple ou Microsoft, selon votre écran.",
-        "Saisissez les informations demandées et confirmez votre adresse si OpenAI le demande.",
-        "Connectez-vous : un compte permet notamment de retrouver et gérer vos conversations."
+        "Ouvrez chatgpt.com, puis choisissez Sign up / S’inscrire.",
+        "Sélectionnez une méthode proposée : e-mail, Google, Apple ou Microsoft.",
+        "Renseignez les informations demandées et confirmez votre adresse si nécessaire.",
+        "Connectez-vous pour retrouver et gérer vos conversations."
       ]
     },
     {
@@ -156,14 +158,15 @@
     {
       "type": "list",
       "ordered": true,
+      "itemClass": "diagram-arrow",
       "items": [
-        "Dans ChatGPT, ouvrez Apps (ou Paramètres > Plugins, selon l’interface) et recherchez ClickUp.",
-        "Sélectionnez l’application ClickUp, puis Connect / Connecter.",
-        "Choisissez Connect ClickUp et connectez-vous au compte ClickUp voulu.",
-        "Examinez l’autorisation demandée et sélectionnez le ou les Workspaces à rendre accessibles.",
-        "Validez Connect Workspace, puis démarrez une conversation avec ClickUp.",
-        "Dans une nouvelle demande, sélectionnez ClickUp via + ou mentionnez l’application si l’interface le permet.",
-        "Testez d’abord une recherche en lecture et vérifiez les éléments renvoyés dans ClickUp."
+        "Dans ChatGPT, ouvrez Apps et recherchez ClickUp.",
+        "Ouvrez l’application ClickUp, puis choisissez Connect / Connecter.",
+        "Connectez-vous au compte ClickUp à utiliser.",
+        "Vérifiez l’autorisation et choisissez le Workspace à partager.",
+        "Validez la connexion au Workspace.",
+        "Dans un chat, sélectionnez ClickUp avec + ou mentionnez l’application.",
+        "Testez une recherche et vérifiez les résultats dans ClickUp."
       ]
     },
     {
@@ -193,18 +196,94 @@
     },
     {
       "type": "paragraph",
-      "text": "Ouvrez une conversation, sélectionnez l’application ClickUp, puis formulez une demande avec le nom du Workspace, de l’Espace ou de la Liste. ChatGPT n’accède qu’aux données que le compte connecté a le droit de consulter. Pour une création ou une modification, relisez la cible et les champs proposés avant d’autoriser l’action."
+      "text": "Le TP part d’un Workspace sans projet, dossier, liste ni tâche. Il vous guide jusqu’à la création et à la vérification d’une première tâche. Sélectionnez ClickUp dans ChatGPT et contrôlez chaque emplacement avant de valider une création."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Workflow complet du TP"
     },
     {
       "type": "list",
+      "itemClass": "diagram-arrow",
       "items": [
-        "Découvrir : « Affiche les Espaces et Listes de mon Workspace. » Vérifier la structure dans ClickUp.",
-        "Rechercher : « Trouve les tâches ouvertes liées au lancement du site. » Ouvrir les résultats et contrôler statuts et échéances.",
-        "Créer : « Crée dans la Liste Marketing “Relire la page d’accueil”, échéance vendredi, sans responsable. » Vérifier la cible avant confirmation.",
-        "Mettre à jour : « Passe la tâche X à En cours. » Vérifier le nom de la tâche et le statut de sa Liste.",
-        "Résumer : « Résume les retards et blocages de la Liste X. » Comparer aux tâches et commentaires sources.",
-        "Lire : « Résume le Doc X et les derniers commentaires de la tâche Y. » Ouvrir les sources pour contrôler le contexte.",
-        "Préparer sans écrire : « Propose des tâches à partir de ces notes, sans modifier ClickUp. » Relire puis demander séparément toute création."
+        "Dans ClickUp, repérez un Espace ; s’il n’y en a pas, créez « Découverte ClickUp » dans l’interface web.",
+        "Dans ChatGPT, sélectionnez l’application ClickUp et précisez le Workspace et l’Espace à utiliser.",
+        "Demandez la création du dossier « Mon premier projet » dans cet Espace, puis vérifiez son emplacement.",
+        "Dans ce dossier, demandez la création d’une Liste nommée « À faire » et contrôlez le dossier parent.",
+        "Dans cette Liste, créez la tâche « Préparer mon premier projet » avec une courte description.",
+        "Demandez à ChatGPT de relire la hiérarchie, puis vérifiez le dossier, la Liste et la tâche dans ClickUp."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Activité 1 — Préparer l’Espace de travail"
+    },
+    {
+      "type": "list",
+      "itemClass": "diagram-arrow",
+      "items": [
+        "Dans ClickUp, ouvrez le Workspace à utiliser et repérez ses Espaces.",
+        "Si aucun Espace n’existe, créez « Découverte ClickUp » dans l’interface web : le MCP ne propose pas la création d’un Espace.",
+        "Dans ChatGPT, sélectionnez ClickUp et indiquez le nom du Workspace et de l’Espace."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Activité 2 — Créer le premier dossier"
+    },
+    {
+      "type": "list",
+      "itemClass": "diagram-arrow",
+      "items": [
+        "Demandez : « Dans l’Espace Découverte ClickUp de mon Workspace, crée un dossier Mon premier projet. »",
+        "Vérifiez que ChatGPT indique le bon Workspace et le bon Espace avant de confirmer.",
+        "Demandez ensuite d’afficher la hiérarchie pour vérifier que le dossier apparaît dans l’Espace."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Activité 3 — Créer la première liste"
+    },
+    {
+      "type": "list",
+      "itemClass": "diagram-arrow",
+      "items": [
+        "Demandez : « Dans le dossier Mon premier projet, crée une Liste nommée À faire. »",
+        "Confirmez que la Liste sera créée dans le dossier prévu, et non à la racine de l’Espace.",
+        "Demandez à ChatGPT de relire la hiérarchie et vérifiez la Liste dans ClickUp."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Activité 4 — Créer la première tâche"
+    },
+    {
+      "type": "list",
+      "itemClass": "diagram-arrow",
+      "items": [
+        "Demandez : « Dans la Liste À faire du dossier Mon premier projet, crée Préparer mon premier projet. »",
+        "Ajoutez une description simple : « Lister les premières étapes du projet. »",
+        "Vérifiez le nom du Workspace, du dossier et de la Liste avant de confirmer la création.",
+        "N’ajoutez ni responsable ni échéance pour ce premier essai, sauf si vous souhaitez les définir."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Activité 5 — Vérifier le résultat"
+    },
+    {
+      "type": "list",
+      "itemClass": "diagram-arrow",
+      "items": [
+        "Demandez : « Affiche le chemin et les détails de la tâche Préparer mon premier projet. »",
+        "Dans ClickUp, ouvrez l’Espace, le dossier, la Liste, puis la tâche créée.",
+        "Comparez le titre et la description avec la demande initiale ; corrigez-les si nécessaire."
       ]
     },
     {
@@ -233,13 +312,15 @@
     {
       "type": "list",
       "ordered": true,
+      "itemClass": "diagram-arrow",
       "items": [
-        "Dans ChatGPT, ouvrez Scheduled / Tâches planifiées dans la barre latérale, puis New task / Nouvelle tâche.",
-        "Donnez une consigne claire, par exemple : « Chaque lundi, consulte dans ClickUp la Liste Marketing et prépare un résumé des tâches en retard. Si ClickUp n’est pas accessible, rappelle-moi de le faire manuellement. »",
-        "Choisissez une exécution unique ou une répétition au plus une fois par jour ; le forfait gratuit permet jusqu’à trois tâches actives.",
-        "Sur le forfait gratuit, choisissez la période proposée (matin, après-midi ou soir) : une heure exacte nécessite un forfait admissible.",
-        "Si l’interface permet de sélectionner ClickUp comme application pour cette tâche, vérifiez le Workspace et les permissions ; sinon, gardez la consigne comme rappel.",
-        "Enregistrez, vérifiez la tâche dans Scheduled et activez les notifications dans Paramètres si vous souhaitez recevoir le rappel."
+        "Dans ChatGPT, ouvrez Scheduled / Tâches planifiées, puis New task / Nouvelle tâche.",
+        "Saisissez : « Chaque lundi, rappelle-moi de vérifier Préparer mon premier projet dans la Liste À faire de ClickUp. »",
+        "Choisissez une répétition chaque lundi ; Free autorise jusqu’à trois tâches planifiées actives.",
+        "Sur Free, sélectionnez la plage horaire proposée pour le rappel.",
+        "Si ClickUp est proposé, vérifiez l’Espace et la Liste ; sinon, gardez un rappel pour ouvrir ClickUp manuellement.",
+        "Enregistrez, puis vérifiez que la tâche planifiée apparaît dans Scheduled.",
+        "À la notification, ouvrez Découverte ClickUp > Mon premier projet > À faire et contrôlez la tâche."
       ]
     },
     {
@@ -264,13 +345,14 @@
     {
       "type": "list",
       "ordered": true,
+      "itemClass": "diagram-arrow",
       "items": [
-        "Sur iPhone ou iPad, ouvrez l’App Store ; sur Android, ouvrez Google Play et installez l’application officielle ClickUp.",
-        "Ouvrez l’application, connectez-vous au compte ClickUp utilisé pendant la session ChatGPT et sélectionnez le même Workspace.",
-        "Depuis Accueil ou Mes tâches, recherchez le titre exact de la tâche ; vous pouvez aussi balayer depuis le bord gauche pour ouvrir la hiérarchie.",
-        "Si vous parcourez la hiérarchie, ouvrez l’Espace, le Dossier puis la Liste où la tâche a été créée, et touchez son nom.",
-        "Dans l’onglet Details, contrôlez le titre, le statut, l’échéance et la description ; dans Activity, vérifiez les commentaires ou l’historique.",
-        "Si la tâche n’apparaît pas, vérifiez le Workspace et la Liste sélectionnés, puis relancez la recherche avec le titre exact."
+        "Installez ClickUp depuis l’App Store ou Google Play.",
+        "Connectez-vous au même compte ClickUp et choisissez le même Workspace.",
+        "Dans Accueil ou Mes tâches, recherchez le titre exact de la tâche.",
+        "Au besoin, ouvrez l’Espace, le Dossier et la Liste concernés, puis la tâche.",
+        "Dans Details, vérifiez le titre, le statut, l’échéance et la description.",
+        "Si elle manque, vérifiez le Workspace et la Liste, puis relancez la recherche."
       ]
     },
     {

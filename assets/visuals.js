@@ -118,16 +118,18 @@ async function wordCover(brand, wide = false) {
   return new Uint8Array(await jpeg.arrayBuffer());
 }
 
-function wordPicture({ id, width, height, caption, pageBackground }) {
-  const scale = Math.min(5629910 / width, 8400000 / height);
+function wordPicture({ id, width, height, caption, pageBackground, maxWidth = 5629910, alignment = "center", linkId }) {
+  const scale = Math.min(maxWidth / width, 8400000 / height);
   const pictureWidth = pageBackground ? 7560000 : Math.round(width * scale);
   const pictureHeight = pageBackground ? 10692000 : Math.round(height * scale);
   const size = `cx="${pictureWidth}" cy="${pictureHeight}"`;
   const frame = pageBackground ? "anchor" : "inline";
   const anchor = pageBackground ? ' simplePos="0" relativeHeight="0" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"' : "";
   const position = pageBackground ? '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>' : "";
-  return `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:${frame} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"${anchor}>
-    ${position}<wp:extent ${size}/>${pageBackground ? "<wp:wrapNone/>" : ""}<wp:docPr id="${id}" name="Visuel ${id}" descr="${xmlEscape(caption)}"/>
+  const link = linkId ? `<a:hlinkClick xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" r:id="${linkId}"/>` : "";
+  const topBorder = linkId ? '<w:keepNext/><w:pBdr><w:top w:val="single" w:sz="24" w:space="10" w:color="E6264E"/></w:pBdr>' : "";
+  return `<w:p><w:pPr>${topBorder}<w:jc w:val="${alignment}"/></w:pPr><w:r><w:drawing><wp:${frame} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"${anchor}>
+    ${position}<wp:extent ${size}/>${pageBackground ? "<wp:wrapNone/>" : ""}<wp:docPr id="${id}" name="Visuel ${id}" descr="${xmlEscape(caption)}">${link}</wp:docPr>
     <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
     <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="image${id}.jpg"/><pic:cNvPicPr/></pic:nvPicPr>
     <pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="img${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>

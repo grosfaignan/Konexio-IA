@@ -77,7 +77,15 @@
               "pptx": { "type": "boolean", "default": true, "description": "False exclut le paragraphe de l’export PowerPoint." }
             }
           },
-          { "type": "object", "required": ["type", "items"], "properties": { "type": { "const": "list" }, "ordered": { "type": "boolean" }, "items": { "type": "array", "minItems": 1, "items": { "type": "string" } } }, "additionalProperties": false },
+          {
+            "type": "object", "required": ["type", "items"], "additionalProperties": false,
+            "properties": {
+              "type": { "const": "list" },
+              "ordered": { "type": "boolean" },
+              "itemClass": { "const": "diagram-arrow", "description": "Classe HTML ajoutée à chaque puce pour afficher la liste en suite fléchée dans le diaporama web." },
+              "items": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 220 } }
+            }
+          },
           { "type": "object", "required": ["type", "text"], "properties": { "type": { "const": "quote" }, "text": { "type": "string" } }, "additionalProperties": false },
           { "type": "object", "required": ["type", "text"], "properties": { "type": { "const": "code" }, "text": { "type": "string" }, "language": { "type": "string" } }, "additionalProperties": false },
           { "type": "object", "required": ["type", "text", "url"], "properties": { "type": { "const": "link" }, "text": { "type": "string", "minLength": 1 }, "url": { "type": "string", "format": "uri", "pattern": "^https://" } }, "additionalProperties": false },
