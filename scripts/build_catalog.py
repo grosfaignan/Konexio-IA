@@ -67,9 +67,12 @@ def validate_diagram(block: dict, location: str) -> None:
         raise ValueError(f"{location} : nodes doit contenir au moins un nœud")
     ids = set()
     for node in nodes:
-        if (not isinstance(node, dict) or node.keys() != {"id", "label", "reference", "url"}
-                or not all(has_text(node.get(key)) for key in ("id", "label", "reference", "url"))):
-            raise ValueError(f"{location} : chaque nœud doit avoir un id, un label, une référence et une URL")
+        required = {"id", "label", "reference", "url"}
+        allowed = required | {"description"}
+        if (not isinstance(node, dict) or not required.issubset(node) or node.keys() - allowed
+                or not all(has_text(node.get(key)) for key in required)
+                or ("description" in node and not has_text(node["description"]))):
+            raise ValueError(f"{location} : chaque nœud doit avoir un id, un label, une référence et une URL; description facultative")
         parsed_url = urlparse(node["url"])
         if parsed_url.scheme != "https" or not parsed_url.netloc:
             raise ValueError(f"{location} : chaque URL de nœud doit être une adresse HTTPS valide")

@@ -3,7 +3,7 @@
   "metadata": {
     "date": "2026-12-09",
     "statut": "Mis à jour",
-    "version": "2.2",
+    "version": "2.3",
     "sources": [
       {
         "title": "ClickUp — fonctionnalités principales",
@@ -297,55 +297,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Suivre le chemin jusqu’à la tâche",
+            "title": "1. Repérer le chemin d’une tâche",
             "nodes": [
               {
-                "id": "n1",
+                "id": "p1",
                 "label": "Workspace",
+                "description": "Tout commence dans le Workspace de l’équipe.",
                 "reference": "ClickUp — fonctionnalités principales",
                 "url": "https://help.clickup.com/hc/en-us/articles/6311563319063-Core-ClickUp-features"
               },
               {
-                "id": "n2",
+                "id": "p2",
                 "label": "Espace",
+                "description": "Choisis l’équipe ou le projet à consulter.",
                 "reference": "ClickUp — fonctionnalités principales",
                 "url": "https://help.clickup.com/hc/en-us/articles/6311563319063-Core-ClickUp-features"
               },
               {
-                "id": "n3",
-                "label": "Dossier (si présent)",
-                "reference": "ClickUp — fonctionnalités principales",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311563319063-Core-ClickUp-features"
-              },
-              {
-                "id": "n4",
+                "id": "p3",
                 "label": "Liste",
+                "description": "Ouvre la Liste cible, dans un Dossier si besoin.",
                 "reference": "ClickUp — fonctionnalités principales",
                 "url": "https://help.clickup.com/hc/en-us/articles/6311563319063-Core-ClickUp-features"
               },
               {
-                "id": "n5",
-                "label": "Tâche à retrouver",
+                "id": "p4",
+                "label": "Tâche",
+                "description": "Tu retrouveras ici le résultat du TP.",
                 "reference": "ClickUp — fonctionnalités principales",
                 "url": "https://help.clickup.com/hc/en-us/articles/6311563319063-Core-ClickUp-features"
               }
             ],
             "edges": [
               {
-                "from": "n1",
-                "to": "n2"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "n2",
-                "to": "n3"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "n3",
-                "to": "n4"
-              },
-              {
-                "from": "n4",
-                "to": "n5"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }
@@ -357,65 +351,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "De la préparation à la vérification mobile",
+            "title": "2. Le parcours du TP",
             "nodes": [
               {
-                "id": "n1",
-                "label": "Compte ClickUp prêt",
-                "reference": "ClickUp et ChatGPT — documentation officielle",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
+                "id": "p1",
+                "label": "Préparer les comptes",
+                "description": "Un compte ClickUp et un compte ChatGPT prêts.",
+                "reference": "ClickUp — inscription",
+                "url": "https://clickup.com/signup"
               },
               {
-                "id": "n2",
-                "label": "Compte ChatGPT prêt",
-                "reference": "ClickUp et ChatGPT — documentation officielle",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
-              },
-              {
-                "id": "n3",
+                "id": "p2",
                 "label": "Connecter ClickUp",
-                "reference": "ClickUp et ChatGPT — documentation officielle",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
+                "description": "Autoriser le Workspace ClickUp dans ChatGPT.",
+                "reference": "OpenAI — applications connectées",
+                "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
               },
               {
-                "id": "n4",
-                "label": "Tester une action",
-                "reference": "ClickUp et ChatGPT — documentation officielle",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
+                "id": "p3",
+                "label": "Pratiquer dans ChatGPT",
+                "description": "Rechercher, résumer, créer ou modifier une tâche.",
+                "reference": "ClickUp — outils MCP",
+                "url": "https://developer.clickup.com/docs/mcp-tools"
               },
               {
-                "id": "n5",
-                "label": "Planifier un suivi",
-                "reference": "ClickUp et ChatGPT — documentation officielle",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
-              },
-              {
-                "id": "n6",
-                "label": "Vérifier sur smartphone",
-                "reference": "ClickUp et ChatGPT — documentation officielle",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server"
+                "id": "p4",
+                "label": "Vérifier sur mobile",
+                "description": "Planifier un suivi puis contrôler la tâche sur téléphone.",
+                "reference": "ClickUp — tâches mobiles",
+                "url": "https://help.clickup.com/hc/en-us/articles/15147409985559-Intro-to-mobile-tasks"
               }
             ],
             "edges": [
               {
-                "from": "n1",
-                "to": "n2"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "n2",
-                "to": "n3"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "n3",
-                "to": "n4"
-              },
-              {
-                "from": "n4",
-                "to": "n5"
-              },
-              {
-                "from": "n5",
-                "to": "n6"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }
@@ -427,55 +405,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Créer le compte et préparer le Workspace",
+            "title": "3. Créer le compte ClickUp",
             "nodes": [
               {
-                "id": "n1",
-                "label": "Ouvrir clickup.com/signup",
-                "reference": "ClickUp — créer un compte",
+                "id": "p1",
+                "label": "Ouvrir l’inscription",
+                "description": "Rends-toi sur clickup.com/signup.",
+                "reference": "ClickUp — inscription",
                 "url": "https://clickup.com/signup"
               },
               {
-                "id": "n2",
-                "label": "Choisir e-mail ou Google",
-                "reference": "ClickUp — créer un compte",
+                "id": "p2",
+                "label": "Choisir une méthode",
+                "description": "Choisis l’e-mail ou Google, selon l’écran.",
+                "reference": "ClickUp — inscription",
                 "url": "https://clickup.com/signup"
               },
               {
-                "id": "n3",
-                "label": "Valider l’adresse si demandé",
-                "reference": "ClickUp — créer un compte",
+                "id": "p3",
+                "label": "Valider l’adresse",
+                "description": "Confirme l’adresse si ClickUp le demande.",
+                "reference": "ClickUp — inscription",
                 "url": "https://clickup.com/signup"
               },
               {
-                "id": "n4",
-                "label": "Nommer le Workspace",
-                "reference": "ClickUp — créer un compte",
-                "url": "https://clickup.com/signup"
-              },
-              {
-                "id": "n5",
-                "label": "Vérifier l’accueil ClickUp",
-                "reference": "ClickUp — créer un compte",
-                "url": "https://clickup.com/signup"
+                "id": "p4",
+                "label": "Créer le Workspace",
+                "description": "Nomme le Workspace puis ouvre l’accueil.",
+                "reference": "ClickUp — fonctionnalités principales",
+                "url": "https://help.clickup.com/hc/en-us/articles/6311563319063-Core-ClickUp-features"
               }
             ],
             "edges": [
               {
-                "from": "n1",
-                "to": "n2"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "n2",
-                "to": "n3"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "n3",
-                "to": "n4"
-              },
-              {
-                "from": "n4",
-                "to": "n5"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }
@@ -487,55 +459,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Créer le compte et ouvrir un chat",
+            "title": "4. Créer le compte ChatGPT",
             "nodes": [
               {
-                "id": "n1",
-                "label": "Ouvrir chatgpt.com",
+                "id": "p1",
+                "label": "Ouvrir ChatGPT",
+                "description": "Rends-toi sur chatgpt.com.",
                 "reference": "OpenAI — ChatGPT",
                 "url": "https://chatgpt.com/"
               },
               {
-                "id": "n2",
+                "id": "p2",
                 "label": "Sélectionner S’inscrire",
+                "description": "Choisis Sign up / S’inscrire.",
                 "reference": "OpenAI — ChatGPT",
                 "url": "https://chatgpt.com/"
               },
               {
-                "id": "n3",
+                "id": "p3",
                 "label": "Choisir une méthode",
+                "description": "Utilise l’option proposée à l’écran.",
                 "reference": "OpenAI — ChatGPT",
                 "url": "https://chatgpt.com/"
               },
               {
-                "id": "n4",
-                "label": "Confirmer si demandé",
-                "reference": "OpenAI — ChatGPT",
-                "url": "https://chatgpt.com/"
-              },
-              {
-                "id": "n5",
-                "label": "Ouvrir un nouveau chat",
+                "id": "p4",
+                "label": "Ouvrir un chat",
+                "description": "Confirme si demandé puis ouvre un nouveau chat.",
                 "reference": "OpenAI — ChatGPT",
                 "url": "https://chatgpt.com/"
               }
             ],
             "edges": [
               {
-                "from": "n1",
-                "to": "n2"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "n2",
-                "to": "n3"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "n3",
-                "to": "n4"
-              },
-              {
-                "from": "n4",
-                "to": "n5"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }
@@ -547,55 +513,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Connecter puis vérifier l’accès",
+            "title": "5. Ajouter ClickUp à ChatGPT",
             "nodes": [
               {
-                "id": "apps",
-                "label": "1. Ouvrir Apps",
+                "id": "p1",
+                "label": "Ouvrir Apps",
+                "description": "Dans ChatGPT, ouvre la section Apps.",
                 "reference": "OpenAI — applications connectées",
                 "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
               },
               {
-                "id": "search",
-                "label": "2. Rechercher ClickUp",
+                "id": "p2",
+                "label": "Rechercher ClickUp",
+                "description": "Trouve l’application ClickUp dans le catalogue.",
                 "reference": "OpenAI — applications connectées",
                 "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
               },
               {
-                "id": "connect",
-                "label": "3. Cliquer sur Connecter",
-                "reference": "ClickUp — connecter à ChatGPT",
+                "id": "p3",
+                "label": "Connecter et autoriser",
+                "description": "Connecte-toi puis autorise le Workspace voulu.",
+                "reference": "ClickUp — connexion à ChatGPT",
                 "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server-1"
               },
               {
-                "id": "authorize",
-                "label": "4. Autoriser le Workspace ClickUp",
-                "reference": "ClickUp — connecter à ChatGPT",
-                "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server-1"
-              },
-              {
-                "id": "verify",
-                "label": "5. Vérifier : connecté ? Si absent, signaler le blocage",
-                "reference": "OpenAI — disponibilité des applications",
+                "id": "p4",
+                "label": "Vérifier l’accès",
+                "description": "Si ClickUp n’apparaît pas, note et signale le blocage.",
+                "reference": "OpenAI — applications connectées",
                 "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
               }
             ],
             "edges": [
               {
-                "from": "apps",
-                "to": "search"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "search",
-                "to": "connect"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "connect",
-                "to": "authorize"
-              },
-              {
-                "from": "authorize",
-                "to": "verify"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }
@@ -607,85 +567,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Suivre les essais dans l’ordre",
+            "title": "6. Tester ClickUp avec ChatGPT",
             "nodes": [
               {
-                "id": "n1",
-                "label": "Sélectionner ClickUp dans le chat",
-                "reference": "ClickUp — outils MCP disponibles",
+                "id": "p1",
+                "label": "Explorer et chercher",
+                "description": "Demande les tâches d’une Liste puis contrôle les résultats.",
+                "reference": "ClickUp — outils MCP",
                 "url": "https://developer.clickup.com/docs/mcp-tools"
               },
               {
-                "id": "n2",
-                "label": "Demander les tâches d’une Liste",
-                "reference": "ClickUp — outils MCP disponibles",
+                "id": "p2",
+                "label": "Lire et résumer",
+                "description": "Résume retards ou commentaires et ouvre les éléments sources.",
+                "reference": "ClickUp — outils MCP",
                 "url": "https://developer.clickup.com/docs/mcp-tools"
               },
               {
-                "id": "n3",
-                "label": "Vérifier Liste et résultats",
-                "reference": "ClickUp — outils MCP disponibles",
+                "id": "p3",
+                "label": "Créer une tâche",
+                "description": "Indique un titre et une Liste; vérifie la cible avant confirmation.",
+                "reference": "ClickUp — outils MCP",
                 "url": "https://developer.clickup.com/docs/mcp-tools"
               },
               {
-                "id": "n4",
-                "label": "Demander un résumé",
-                "reference": "ClickUp — outils MCP disponibles",
-                "url": "https://developer.clickup.com/docs/mcp-tools"
-              },
-              {
-                "id": "n5",
-                "label": "Créer une tâche test",
-                "reference": "ClickUp — outils MCP disponibles",
-                "url": "https://developer.clickup.com/docs/mcp-tools"
-              },
-              {
-                "id": "n6",
-                "label": "Vérifier la cible puis confirmer",
-                "reference": "ClickUp — outils MCP disponibles",
-                "url": "https://developer.clickup.com/docs/mcp-tools"
-              },
-              {
-                "id": "n7",
-                "label": "Contrôler la tâche dans ClickUp",
-                "reference": "ClickUp — outils MCP disponibles",
-                "url": "https://developer.clickup.com/docs/mcp-tools"
-              },
-              {
-                "id": "n8",
-                "label": "Modifier son statut et vérifier",
-                "reference": "ClickUp — outils MCP disponibles",
+                "id": "p4",
+                "label": "Modifier et vérifier",
+                "description": "Modifie le statut puis vérifie la tâche dans ClickUp.",
+                "reference": "ClickUp — outils MCP",
                 "url": "https://developer.clickup.com/docs/mcp-tools"
               }
             ],
             "edges": [
               {
-                "from": "n1",
-                "to": "n2"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "n2",
-                "to": "n3"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "n3",
-                "to": "n4"
-              },
-              {
-                "from": "n4",
-                "to": "n5"
-              },
-              {
-                "from": "n5",
-                "to": "n6"
-              },
-              {
-                "from": "n6",
-                "to": "n7"
-              },
-              {
-                "from": "n7",
-                "to": "n8"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }
@@ -697,81 +621,51 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Créer la tâche planifiée — option B",
+            "title": "7. Programmer le suivi ClickUp",
             "nodes": [
               {
-                "id": "scheduled",
-                "label": "1. Ouvrir Tâches planifiées",
+                "id": "p1",
+                "label": "Créer la tâche planifiée",
+                "description": "Dans Scheduled, choisis Nouvelle tâche.",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               },
               {
-                "id": "new",
-                "label": "2. Choisir Nouvelle tâche",
+                "id": "p2",
+                "label": "Saisir la consigne",
+                "description": "Ex. chaque lundi, résume les retards de la Liste Marketing.",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               },
               {
-                "id": "prompt",
-                "label": "3. Saisir la consigne et la Liste ClickUp",
+                "id": "p3",
+                "label": "Régler la fréquence",
+                "description": "Free : au plus une fois par jour et 3 tâches actives.",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               },
               {
-                "id": "repeat",
-                "label": "4. Fréquence : au plus une fois par jour",
-                "reference": "OpenAI — tâches planifiées",
-                "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
-              },
-              {
-                "id": "free_limit",
-                "label": "5. Forfait Free : au plus 3 tâches actives",
-                "reference": "OpenAI — tâches planifiées",
-                "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
-              },
-              {
-                "id": "app_choice",
-                "label": "6. ClickUp proposé ? le choisir; sinon garder un rappel",
-                "reference": "OpenAI — tâches planifiées",
-                "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
-              },
-              {
-                "id": "save",
-                "label": "7. Enregistrer et vérifier dans Tâches planifiées",
+                "id": "p4",
+                "label": "Enregistrer et vérifier",
+                "description": "Choisis ClickUp si proposé; sinon garde un rappel à faire.",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               }
             ],
             "edges": [
               {
-                "from": "scheduled",
-                "to": "new"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "new",
-                "to": "prompt"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "prompt",
-                "to": "repeat"
-              },
-              {
-                "from": "repeat",
-                "to": "free_limit"
-              },
-              {
-                "from": "free_limit",
-                "to": "app_choice"
-              },
-              {
-                "from": "app_choice",
-                "to": "save"
+                "from": "p3",
+                "to": "p4"
               }
             ]
-          },
-          {
-            "type": "paragraph",
-            "text": "Consigne : chaque lundi, prépare un résumé des tâches en retard de la Liste Marketing. Si ClickUp ne peut pas être sélectionné, rappelle-moi de le faire manuellement."
           }
         ]
       },
@@ -781,75 +675,49 @@
         "content": [
           {
             "type": "diagram",
-            "title": "Retrouver et contrôler le travail du TP",
+            "title": "8. Installer ClickUp sur smartphone",
             "nodes": [
               {
-                "id": "n1",
-                "label": "Installer l’app ClickUp officielle",
-                "reference": "ClickUp — applications sur tous les appareils",
+                "id": "p1",
+                "label": "Installer l’application",
+                "description": "Utilise App Store ou Google Play pour l’app officielle.",
+                "reference": "ClickUp — applications mobiles",
                 "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
               },
               {
-                "id": "n2",
-                "label": "Se connecter au même compte",
-                "reference": "ClickUp — applications sur tous les appareils",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
+                "id": "p2",
+                "label": "Se connecter",
+                "description": "Connecte-toi au même compte que pendant le TP.",
+                "reference": "ClickUp — tâches mobiles",
+                "url": "https://help.clickup.com/hc/en-us/articles/15147409985559-Intro-to-mobile-tasks"
               },
               {
-                "id": "n3",
-                "label": "Choisir le même Workspace",
-                "reference": "ClickUp — applications sur tous les appareils",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
+                "id": "p3",
+                "label": "Ouvrir la bonne Liste",
+                "description": "Choisis le même Workspace puis la Liste utilisée.",
+                "reference": "ClickUp — Mes tâches sur mobile",
+                "url": "https://help.clickup.com/hc/en-us/articles/27223328980375-Use-My-Tasks-on-mobile"
               },
               {
-                "id": "n4",
-                "label": "Ouvrir la Liste utilisée",
-                "reference": "ClickUp — applications sur tous les appareils",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
-              },
-              {
-                "id": "n5",
-                "label": "Rechercher le titre exact",
-                "reference": "ClickUp — applications sur tous les appareils",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
-              },
-              {
-                "id": "n6",
-                "label": "Vérifier statut et échéance",
-                "reference": "ClickUp — applications sur tous les appareils",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
-              },
-              {
-                "id": "n7",
-                "label": "Confirmer que le travail est visible",
-                "reference": "ClickUp — applications sur tous les appareils",
-                "url": "https://help.clickup.com/hc/en-us/articles/6311182548887-ClickUp-Apps-across-all-devices"
+                "id": "p4",
+                "label": "Contrôler le résultat",
+                "description": "Recherche la tâche et vérifie son statut et son échéance.",
+                "reference": "ClickUp — tâches mobiles",
+                "url": "https://help.clickup.com/hc/en-us/articles/15147409985559-Intro-to-mobile-tasks"
               }
             ],
             "edges": [
               {
-                "from": "n1",
-                "to": "n2"
+                "from": "p1",
+                "to": "p2"
               },
               {
-                "from": "n2",
-                "to": "n3"
+                "from": "p2",
+                "to": "p3"
               },
               {
-                "from": "n3",
-                "to": "n4"
-              },
-              {
-                "from": "n4",
-                "to": "n5"
-              },
-              {
-                "from": "n5",
-                "to": "n6"
-              },
-              {
-                "from": "n6",
-                "to": "n7"
+                "from": "p3",
+                "to": "p4"
               }
             ]
           }

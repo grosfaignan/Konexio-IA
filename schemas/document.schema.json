@@ -130,13 +130,13 @@
     "text": { "type": "string", "minLength": 1 },
     "diagram": {
       "type": "object",
-      "description": "Diagramme affiché dans l’aperçu. Chaque identifiant de nœud est unique et chaque lien relie deux nœuds déclarés dans le même bloc.",
+      "description": "Diagramme affiché dans l’aperçu et le PPTX. Une description facultative accompagne le libellé de chaque étape. Chaque identifiant de nœud est unique et chaque lien relie deux nœuds déclarés dans le même bloc.",
       "examples": [{
         "type": "diagram",
         "title": "Parcours de lecture",
         "nodes": [
-            { "id": "catalogue", "label": "Catalogue", "reference": "Vaswani et al. (2017) — Attention Is All You Need, NeurIPS", "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" },
-            { "id": "apercu", "label": "Aperçu", "reference": "Vaswani et al. (2017) — Attention Is All You Need, NeurIPS", "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" }
+            { "id": "catalogue", "label": "Catalogue", "description": "Parcourir les ressources disponibles.", "reference": "Vaswani et al. (2017) — Attention Is All You Need, NeurIPS", "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" },
+            { "id": "apercu", "label": "Aperçu", "description": "Ouvrir une ressource pour la consulter.", "reference": "Vaswani et al. (2017) — Attention Is All You Need, NeurIPS", "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" }
         ],
         "edges": [{ "from": "catalogue", "to": "apercu", "label": "Ouvrir" }]
       }],
@@ -153,6 +153,7 @@
             "properties": {
               "id": { "$ref": "#/$defs/text" },
               "label": { "$ref": "#/$defs/text" },
+              "description": { "$ref": "#/$defs/text", "description": "Consigne facultative affichée sous l’étape dans le PPTX." },
               "reference": { "$ref": "#/$defs/text" },
               "url": { "type": "string", "format": "uri", "pattern": "^https://" }
             }

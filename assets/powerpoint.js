@@ -23,6 +23,51 @@ async function centerPowerpointTables(blob) {
   return zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: blob.type });
 }
 
+function isPptxProcessDiagram(block) {
+  return block?.type === "diagram" && block.nodes?.length === 4 && block.nodes.every(node => node.description)
+    && block.edges?.length === 3 && block.nodes.slice(0, -1).every((node, index) =>
+      block.edges.some(edge => edge.from === node.id && edge.to === block.nodes[index + 1].id));
+}
+
+function addPptxProcessDiagram(page, diagram, deck) {
+  const x = 1.7;
+  const width = 9.93;
+  const gap = .12;
+  const stageWidth = (width - gap * 3) / 4;
+  const y = 2.12;
+  const height = 2.48;
+  const palette = [
+    { fill: "ECEEFA", line: "6670B0" },
+    { fill: "FCEBF0", line: "E690AB" },
+    { fill: "F5ECF5", line: "BA7DB1" },
+    { fill: "ECEEFD", line: "8992D5" },
+  ];
+  diagram.nodes.forEach((node, index) => {
+    const stageX = x + index * (stageWidth + gap);
+    const colors = palette[index];
+    page.addShape(deck.ShapeType.chevron, {
+      x: stageX, y, w: stageWidth, h: height,
+      fill: { color: colors.fill }, line: { color: colors.line, width: 2.4 },
+    });
+    page.addText(String(index + 1).padStart(2, "0"), {
+      x: stageX + .3, y: y + .27, w: stageWidth - .7, h: .42, margin: 0,
+      align: "center", valign: "mid", fontSize: 24, bold: true, color: colors.line, fit: "shrink",
+    });
+    page.addText(node.label, {
+      x: stageX + .28, y: y + .78, w: stageWidth - .76, h: .86, margin: 0,
+      align: "center", valign: "mid", fontSize: 15, bold: true, color: "20243A", fit: "shrink",
+    });
+    page.addShape(deck.ShapeType.ellipse, {
+      x: stageX + stageWidth / 2 - .18, y: y + 1.77, w: .36, h: .36,
+      fill: { color: colors.line, transparency: 86 }, line: { color: colors.line, width: 1.4 },
+    });
+    page.addText(node.description, {
+      x: stageX + .03, y: 4.9, w: stageWidth - .1, h: 1.18, margin: .03,
+      align: "left", valign: "top", fontSize: 13.5, color: "30343B", fit: "shrink",
+    });
+  });
+}
+
 async function powerpointFor(documentData) {
   powerpointLibrary ??= loadChartScript("https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js")
     .catch(error => {
@@ -41,7 +86,7 @@ async function powerpointFor(documentData) {
   });
   const customSlides = documentData.pptx?.slides;
   const media = await embeddedMedia(customSlides
-    ? { content: customSlides.flatMap(page => page.content) }
+    ? { content: customSlides.flatMap(page => page.content).filter(block => !isPptxProcessDiagram(block)) }
     : documentData);
   const brand = await loadKonexioBrand();
   const bodyFontSize = 22;
@@ -86,9 +131,10 @@ async function powerpointFor(documentData) {
   if (customSlides) {
     for (const entry of customSlides) {
       const page = slide(entry.title);
-      const visuals = entry.content.filter(block => media.has(block));
+      const visuals = entry.content.filter(block => media.has(block) || isPptxProcessDiagram(block));
       const linkBlocks = entry.content.filter(block => block.type === "link");
-      const textBlocks = entry.content.filter(block => !media.has(block) && block.type !== "link");
+      const textBlocks = entry.content.filter(block => !media.has(block)
+        && !isPptxProcessDiagram(block) && block.type !== "link");
       const hasBoth = visuals.length && textBlocks.length;
       const linksOnly = linkBlocks.length && !visuals.length && !textBlocks.length;
       const bodyHeight = linkBlocks.length && !linksOnly ? 4 : 4.75;
@@ -108,6 +154,10 @@ async function powerpointFor(documentData) {
       const visualWidth = hasBoth ? 5.58 : 9.93;
       const rowHeight = bodyHeight / visuals.length;
       visuals.forEach((block, i) => {
+        if (isPptxProcessDiagram(block)) {
+          addPptxProcessDiagram(page, block, deck);
+          return;
+        }
         const { width, height, bytes, caption } = media.get(block);
         const scale = Math.min(visualWidth / width, rowHeight * .95 / height);
         page.addImage({ data: imageData(bytes), x: visualX + (visualWidth - width * scale) / 2,
