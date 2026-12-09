@@ -3,7 +3,7 @@
   "metadata": {
     "date": "2026-12-09",
     "statut": "Brouillon",
-    "version": "3.0",
+    "version": "3.1",
     "sources": [
       {
         "title": "[1] OpenAI — Bonnes pratiques pour formuler des prompts",
@@ -343,6 +343,202 @@
       "type": "paragraph",
       "text": "Les bonnes pratiques de clarté, de contexte, de format et d’itération s’appuient sur les guides d’OpenAI et d’Anthropic [1, 2]. Les limites du linter sont tirées de sa documentation [3]. Le cadre UNESCO place l’usage responsable, le jugement critique et la compréhension de l’IA parmi les compétences à développer chez les élèves [4]. Les références [5–7] soutiennent la note sur l’influence des exemples."
     }
-  ]
+  ],
+  "pptx": {
+    "slides": [
+      {
+        "type": "slide",
+        "title": "1. Une demande ouverte, plusieurs réponses possibles",
+        "content": [
+          {
+            "type": "paragraph",
+            "text": "But de la séance : apprendre à préciser une consigne, puis juger la réponse selon ce que l’on voulait obtenir."
+          },
+          {
+            "type": "quote",
+            "text": "« Parle-moi de l’intelligence artificielle. »"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Définition ? Exposé ? Exemples ? Histoire ? Risques ?",
+              "Sans autre indication, le modèle choisit lui-même un angle et une profondeur."
+            ]
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "2. Une consigne claire réduit les devinettes",
+        "content": [
+          {
+            "type": "list",
+            "items": [
+              "Contexte : quelle est la situation ?",
+              "Tâche et contenu : que faut-il faire et quelles notions traiter ?",
+              "Public et format : pour qui, sous quelle forme ?",
+              "Limites : que faire si une information manque ou reste incertaine ?"
+            ]
+          },
+          {
+            "type": "callout",
+            "variant": "attention",
+            "text": "Ces rubriques sont des aides, pas une formule obligatoire. Une question simple peut tenir en une phrase."
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "3. Éviter les pièges fréquents",
+        "content": [
+          {
+            "type": "list",
+            "items": [
+              "Trop vague : préciser le sujet, le but et le public.",
+              "Trop de notions à la fois : choisir une priorité pour la séance.",
+              "Consignes incompatibles : décider laquelle est prioritaire.",
+              "Oublier des notions indispensables : les nommer dans la consigne.",
+              "Confondre réponse bien présentée et réponse juste : vérifier les faits."
+            ]
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "4. Construire une consigne pas à pas",
+        "content": [
+          {
+            "type": "code",
+            "language": "text",
+            "text": "Contexte : [situation utile]\nTâche : [action précise]\nPublic : [personnes concernées]\nContenu attendu : [points indispensables]\nFormat : [longueur et structure]\nSi une information manque : [la signaler ou poser une question]\nLimites : [ce qu’il ne faut pas inventer]"
+          },
+          {
+            "type": "paragraph",
+            "text": "Ajoutez seulement les éléments utiles à la tâche. Pour un travail complexe, séparez les étapes et relisez les contraintes."
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "5. Choisir le prompt selon l’objectif",
+        "content": [
+          {
+            "type": "quote",
+            "text": "Demande ouverte : « Parle-moi de l’intelligence artificielle. »"
+          },
+          {
+            "type": "paragraph",
+            "text": "Prompt ciblé : expliquer pas à pas comment un modèle de langage transforme une question en réponse, en définissant les tokens, l’attention et la génération progressive."
+          },
+          {
+            "type": "callout",
+            "variant": "fait",
+            "text": "La demande ouverte peut mieux convenir à un panorama général. Le prompt ciblé convient à l’étude d’un mécanisme. Une réponse ciblée n’est pas automatiquement meilleure : elle doit servir le bon objectif."
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "6. Les exemples orientent la réponse",
+        "content": [
+          {
+            "type": "list",
+            "items": [
+              "Un exemple peut guider le contenu, le style, le niveau de détail ou la mise en forme.",
+              "Des exemples mal choisis peuvent favoriser un angle ou une réponse non souhaitée.",
+              "Choisir des exemples proches de la tâche, équilibrés et suffisamment variés.",
+              "Relire ce qu’ils laissent entendre, même sans le dire explicitement."
+            ]
+          },
+          {
+            "type": "callout",
+            "variant": "attention",
+            "text": "Un exemple est un repère, pas une preuve. Vérifiez que le modèle n’imite pas un détail inutile."
+          },
+          {
+            "type": "link",
+            "text": "Min et al. (2022) — Rethinking the Role of Demonstrations",
+            "url": "https://aclanthology.org/2022.emnlp-main.759/"
+          },
+          {
+            "type": "link",
+            "text": "Zhao et al. (2021) — Calibrate Before Use",
+            "url": "https://proceedings.mlr.press/v139/zhao21c.html"
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "7. Prévoir quoi faire si l’information manque",
+        "content": [
+          {
+            "type": "code",
+            "language": "text",
+            "text": "Si tu ne trouves pas de résultat fiable, dis-le clairement.\nSi l’information est partielle, distingue ce qui est établi de ce qui manque.\nNe complète pas les lacunes par une supposition.\nPour les faits importants, donne des sources vérifiables et rattache chaque affirmation à sa source.\nSi ma demande est ambiguë, pose une question avant de conclure."
+          },
+          {
+            "type": "paragraph",
+            "text": "Les consignes réduisent certains risques, mais ne garantissent pas l’exactitude. Ouvrir les sources et vérifier les affirmations importantes."
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "8. Relire, tester et vérifier",
+        "content": [
+          {
+            "type": "list",
+            "items": [
+              "Dans Prompt Linter, coller un prompt fictif et lancer l’analyse.",
+              "Examiner une alerte à la fois : est-elle vraiment utile pour cette tâche ?",
+              "Modifier le prompt, puis comparer la réponse aux notions attendues.",
+              "Ne jamais saisir de données personnelles ou confidentielles."
+            ]
+          },
+          {
+            "type": "callout",
+            "variant": "danger",
+            "text": "Prompt Linter relève certaines formulations et contradictions. Il ne prouve ni la vérité des réponses ni l’existence des sources. Son site reçoit le prompt analysé."
+          },
+          {
+            "type": "link",
+            "text": "Prompt Linter — documentation",
+            "url": "https://prompt-linter.com/docs"
+          }
+        ]
+      },
+      {
+        "type": "slide",
+        "title": "À retenir",
+        "content": [
+          {
+            "type": "list",
+            "items": [
+              "Dire ce que l’on veut obtenir, pour qui et sous quelle forme.",
+              "Nommer les notions indispensables; ne pas tout demander à la fois.",
+              "Choisir les exemples avec soin : ils orientent la réponse.",
+              "Prévoir une réponse honnête lorsque les informations manquent.",
+              "Évaluer la sortie selon l’objectif, puis vérifier les sources."
+            ]
+          },
+          {
+            "type": "link",
+            "text": "OpenAI — bonnes pratiques pour formuler des prompts",
+            "url": "https://help.openai.com/en/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api"
+          },
+          {
+            "type": "link",
+            "text": "Anthropic — Prompting best practices",
+            "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+          },
+          {
+            "type": "link",
+            "text": "UNESCO — AI competency framework for students",
+            "url": "https://unesdoc.unesco.org/ark:/48223/pf0000391105"
+          }
+        ]
+      }
+    ]
+  }
 }
 
