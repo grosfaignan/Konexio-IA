@@ -569,19 +569,13 @@
               },
               {
                 "id": "authorize",
-                "label": "4. Se connecter et autoriser le Workspace",
+                "label": "4. Autoriser le Workspace ClickUp",
                 "reference": "ClickUp — connecter à ChatGPT",
                 "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server-1"
               },
               {
-                "id": "ready",
-                "label": "5. Vérifier que ClickUp est connecté",
-                "reference": "OpenAI — applications connectées",
-                "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
-              },
-              {
-                "id": "unavailable",
-                "label": "ClickUp absent ? noter et signaler le blocage",
+                "id": "verify",
+                "label": "5. Vérifier : connecté ? Si absent, signaler le blocage",
                 "reference": "OpenAI — disponibilité des applications",
                 "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
               }
@@ -593,13 +587,7 @@
               },
               {
                 "from": "search",
-                "to": "connect",
-                "label": "Application disponible"
-              },
-              {
-                "from": "search",
-                "to": "unavailable",
-                "label": "Application absente"
+                "to": "connect"
               },
               {
                 "from": "connect",
@@ -607,7 +595,7 @@
               },
               {
                 "from": "authorize",
-                "to": "ready"
+                "to": "verify"
               }
             ]
           }
@@ -731,31 +719,25 @@
               },
               {
                 "id": "repeat",
-                "label": "Fréquence : au plus une fois par jour",
+                "label": "4. Fréquence : au plus une fois par jour",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               },
               {
                 "id": "free_limit",
-                "label": "Forfait Free : au plus 3 tâches actives",
+                "label": "5. Forfait Free : au plus 3 tâches actives",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               },
               {
-                "id": "app_yes",
-                "label": "ClickUp proposé ? le sélectionner",
-                "reference": "OpenAI — tâches planifiées",
-                "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
-              },
-              {
-                "id": "app_no",
-                "label": "Sinon, garder un rappel à faire dans ClickUp",
+                "id": "app_choice",
+                "label": "6. ClickUp proposé ? le choisir; sinon garder un rappel",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               },
               {
                 "id": "save",
-                "label": "5. Enregistrer et vérifier dans Tâches planifiées",
+                "label": "7. Enregistrer et vérifier dans Tâches planifiées",
                 "reference": "OpenAI — tâches planifiées",
                 "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
               }
@@ -779,20 +761,10 @@
               },
               {
                 "from": "free_limit",
-                "to": "app_yes",
-                "label": "ClickUp est proposé"
+                "to": "app_choice"
               },
               {
-                "from": "free_limit",
-                "to": "app_no",
-                "label": "Sinon"
-              },
-              {
-                "from": "app_yes",
-                "to": "save"
-              },
-              {
-                "from": "app_no",
+                "from": "app_choice",
                 "to": "save"
               }
             ]

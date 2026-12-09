@@ -1,26 +1,58 @@
 async function renderDiagram(container, { nodes, edges }, onTap) {
   const { default: cytoscape } = await import("https://cdn.jsdelivr.net/npm/cytoscape@3.33.1/dist/cytoscape.esm.min.mjs");
+  const colors = ["#333989", "#E6264E", "#F59B1D", "#0B7189", "#7353BA", "#237A57"];
+  const linear = edges.length === nodes.length - 1
+    && nodes.slice(0, -1).every((node, index) =>
+      edges.some(edge => edge.from === node.id && edge.to === nodes[index + 1].id));
+  const useWrappedFlow = linear && nodes.length > 4 && nodes.length <= 8;
+  const nodeWidth = 156;
+  const nodeHeight = 76;
+  const flowPositions = new Map();
+  if (useWrappedFlow) {
+    const columns = 4;
+    const gap = 22;
+    const step = nodeWidth + gap;
+    const left = (container.clientWidth - (columns * nodeWidth + (columns - 1) * gap)) / 2 + nodeWidth / 2;
+    nodes.forEach((node, index) => {
+      const row = index < columns ? 0 : 1;
+      const column = row === 0 ? index : columns - 1 - (index - columns);
+      flowPositions.set(node.id, {
+        x: left + column * step,
+        y: row === 0 ? container.clientHeight * .3 : container.clientHeight * .72,
+      });
+    });
+  }
   const graph = cytoscape({
     container,
     elements: [
-      ...nodes.map(({ id, label, reference, url }) => ({
-        data: { id: "node:" + id, label, reference, url }
+      ...nodes.map(({ id, label, reference, url }, index) => ({
+        data: { id: "node:" + id, label, reference, url, stage: index % colors.length },
+        ...(flowPositions.has(id) ? { position: flowPositions.get(id) } : {}),
       })),
       ...edges.map(({ from, to, label }) => ({
         data: { source: "node:" + from, target: "node:" + to, label: label || "" }
       }))
     ],
-    layout: { name: "breadthfirst", directed: true, padding: 24 },
+    layout: useWrappedFlow
+      ? { name: "preset", fit: true, padding: 30 }
+      : { name: "breadthfirst", directed: true, direction: "rightward", padding: 24, spacingFactor: 1.35 },
     style: [
       { selector: "node", style: {
-        label: "data(label)", shape: "round-rectangle", width: 126, height: 50,
-        "background-color": "#145578", color: "white", "font-size": 13,
-        "border-width": 2, "border-color": "#7ec8e3",
-        "text-valign": "center", "text-wrap": "wrap", "text-max-width": 116
+        label: "data(label)", shape: "round-rectangle", width: nodeWidth, height: nodeHeight,
+        "background-color": "#333989", color: "white", "font-size": 16,
+        "border-width": 2, "border-color": "white",
+        "text-valign": "center", "text-wrap": "wrap", "text-max-width": 142
       } },
+      ...colors.map((color, index) => ({
+        selector: `node[stage = ${index}]`,
+        style: { "background-color": color },
+      })),
+      { selector: "node[stage = 2]", style: { color: "#173549" } },
       { selector: "edge", style: {
-        label: "data(label)", "curve-style": "bezier", "target-arrow-shape": "triangle",
-        width: 2, "font-size": 12, "text-background-color": "white", "text-background-opacity": 1
+        label: "data(label)", "curve-style": "straight", "line-color": "#7D8493",
+        "target-arrow-color": "#7D8493", "target-arrow-shape": "triangle",
+        width: 3, "arrow-scale": 1.15, color: "#394150", "font-size": 12,
+        "text-background-color": "white", "text-background-opacity": 1
       } }
     ]
   });
