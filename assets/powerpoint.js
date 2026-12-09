@@ -24,7 +24,8 @@ async function centerPowerpointTables(blob) {
 }
 
 function isPptxProcessDiagram(block) {
-  return block?.type === "diagram" && block.nodes?.length === 4 && block.nodes.every(node => node.description)
+  return block?.type === "diagram" && block.nodes?.length === 4
+    && block.nodes.every(node => node.description && node.marker)
     && block.edges?.length === 3 && block.nodes.slice(0, -1).every((node, index) =>
       block.edges.some(edge => edge.from === node.id && edge.to === block.nodes[index + 1].id));
 }
@@ -32,10 +33,10 @@ function isPptxProcessDiagram(block) {
 function addPptxProcessDiagram(page, diagram, deck) {
   const x = 1.7;
   const width = 9.93;
-  const gap = .12;
+  const gap = .04;
   const stageWidth = (width - gap * 3) / 4;
-  const y = 2.12;
-  const height = 2.48;
+  const y = 2.44;
+  const height = 2.38;
   const palette = [
     { fill: "ECEEFA", line: "6670B0" },
     { fill: "FCEBF0", line: "E690AB" },
@@ -49,21 +50,23 @@ function addPptxProcessDiagram(page, diagram, deck) {
       x: stageX, y, w: stageWidth, h: height,
       fill: { color: colors.fill }, line: { color: colors.line, width: 2.4 },
     });
-    page.addText(String(index + 1).padStart(2, "0"), {
-      x: stageX + .3, y: y + .27, w: stageWidth - .7, h: .42, margin: 0,
-      align: "center", valign: "mid", fontSize: 24, bold: true, color: colors.line, fit: "shrink",
-    });
     page.addText(node.label, {
-      x: stageX + .28, y: y + .78, w: stageWidth - .76, h: .86, margin: 0,
-      align: "center", valign: "mid", fontSize: 15, bold: true, color: "20243A", fit: "shrink",
+      x: stageX + .04, y: 1.99, w: stageWidth - .08, h: .36, margin: 0,
+      align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.line, fit: "shrink",
     });
-    page.addShape(deck.ShapeType.ellipse, {
-      x: stageX + stageWidth / 2 - .18, y: y + 1.77, w: .36, h: .36,
-      fill: { color: colors.line, transparency: 86 }, line: { color: colors.line, width: 1.4 },
+    page.addShape(deck.ShapeType.roundRect, {
+      x: stageX + stageWidth / 2 - .73, y: y + .85, w: 1.46, h: .56,
+      fill: { color: "FFFFFF", transparency: 22 },
+      line: { color: colors.line, transparency: 60, width: 1.1 },
+    });
+    page.addText(node.marker, {
+      x: stageX + stageWidth / 2 - .66, y: y + .91, w: 1.32, h: .43, margin: 0,
+      align: "center", valign: "mid", fontSize: 17, bold: true, color: colors.line,
+      hyperlink: { url: node.url }, fit: "shrink",
     });
     page.addText(node.description, {
-      x: stageX + .03, y: 4.9, w: stageWidth - .1, h: 1.18, margin: .03,
-      align: "left", valign: "top", fontSize: 13.5, color: "30343B", fit: "shrink",
+      x: stageX + .08, y: 5.02, w: stageWidth - .16, h: 1.22, margin: .03,
+      align: "center", valign: "top", fontSize: 13.5, color: "30343B", fit: "shrink",
     });
   });
 }
