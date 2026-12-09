@@ -24,6 +24,33 @@
     "description": { "type": "string" },
     "category": { "type": "string", "minLength": 1 },
     "filename": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "pptx": {
+      "type": "object",
+      "description": "Présentation dédiée. Les diapositives sont ajoutées après la couverture dans l’ordre indiqué.",
+      "required": ["slides"],
+      "additionalProperties": false,
+      "properties": {
+        "slides": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["type", "content"], "additionalProperties": false,
+            "properties": {
+              "type": { "const": "slide" },
+              "title": { "$ref": "#/$defs/text" },
+              "content": {
+                "type": "array", "minItems": 1,
+                "items": {
+                  "allOf": [
+                    { "$ref": "#/properties/content/items" },
+                    { "properties": { "type": { "enum": ["paragraph", "list", "quote", "code", "link", "callout", "image", "diagram", "chart"] } } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "content": {
       "type": "array",
       "minItems": 1,

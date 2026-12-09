@@ -109,8 +109,31 @@ def read_document(path: Path) -> dict[str, Any]:
         validate_image_source(document["icon"], f"{path.relative_to(ROOT)} : icon")
     if "metadata" in document:
         validate_metadata(document["metadata"], str(path))
-    for index, block in enumerate(document["content"], start=1):
-        location = f"{path.relative_to(ROOT)} : bloc {index}"
+    location = str(path.relative_to(ROOT))
+    validate_blocks(document["content"], location)
+    if "pptx" in document:
+        presentation = document["pptx"]
+        if (not isinstance(presentation, dict) or presentation.keys() != {"slides"}
+                or not isinstance(presentation["slides"], list) or not presentation["slides"]):
+            raise ValueError(f"{location} : pptx.slides doit contenir au moins une diapositive")
+        for index, slide in enumerate(presentation["slides"], 1):
+            section = f"{location} : pptx.slides[{index}]"
+            if (not isinstance(slide, dict) or slide.keys() - {"type", "title", "content"}
+                    or slide.get("type") != "slide"
+                    or not isinstance(slide.get("title", " "), str) or not slide.get("title", " ").strip()
+                    or not isinstance(slide.get("content"), list) or not slide["content"]):
+                raise ValueError(f"{section} : bloc slide avec contenu non vide attendu")
+            validate_blocks(slide["content"], section)
+            allowed = {"paragraph", "list", "quote", "code", "link", "callout", "image", "diagram", "chart"}
+            if any(block["type"] not in allowed for block in slide["content"]):
+                raise ValueError(f"{section} : type de bloc non pris en charge dans une diapositive")
+
+    return document
+
+
+def validate_blocks(blocks: list, section: str) -> None:
+    for index, block in enumerate(blocks, start=1):
+        location = f"{section} : bloc {index}"
         if not isinstance(block, dict) or block.get("type") not in BLOCK_TYPES:
             raise ValueError(f"{location} : type attendu parmi {', '.join(sorted(BLOCK_TYPES))}")
         kind = block["type"]
@@ -154,7 +177,6 @@ def read_document(path: Path) -> dict[str, Any]:
         ):
             raise ValueError(f"{location} : items doit être une liste non vide de textes")
 
-    return document
 
 
 def build_catalog() -> list[dict[str, str]]:

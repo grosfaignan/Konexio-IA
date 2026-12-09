@@ -39,7 +39,10 @@ async function powerpointFor(documentData) {
     title: "Konexio",
     objects: footer ? [{ text: { text: footer, options: { x: .65, y: 7.19, w: 12, h: .22, fontSize: 9, color: "333989", fit: "shrink" } } }] : [],
   });
-  const media = await embeddedMedia(documentData);
+  const customSlides = documentData.pptx?.slides;
+  const media = await embeddedMedia(customSlides
+    ? { content: customSlides.flatMap(page => page.content) }
+    : documentData);
   const brand = await loadKonexioBrand();
   const bodyFontSize = 22;
   const sources = [];
@@ -80,6 +83,38 @@ async function powerpointFor(documentData) {
   if (documentData.description) cover.addText(documentData.description, {
     x: 2, y: 4.85, w: 9.33, h: 1.1, align: "center", fontSize: 18, fit: "shrink", color: brand.blue,
   });
+  if (customSlides) {
+    for (const entry of customSlides) {
+      const page = slide(entry.title);
+      const visuals = entry.content.filter(block => media.has(block));
+      const textBlocks = entry.content.filter(block => !media.has(block));
+      const hasBoth = visuals.length && textBlocks.length;
+      const text = textBlocks.map((block, index) => {
+        const options = { breakLine: index < textBlocks.length - 1 };
+        if (block.type === "link") options.hyperlink = { url: block.url };
+        if (block.type === "callout") options.bold = true;
+        const value = block.type === "list"
+          ? block.items.map((item, i) => (block.ordered ? (i + 1) + ". " : "• ") + item).join("\n")
+          : block.type === "callout" ? calloutLabel(block) + " — " + block.text : block.text;
+        return { text: value, options };
+      });
+      if (text.length) page.addText(text, {
+        x: 1.7, y: 2, w: hasBoth ? 4 : 9.93, h: 4.75, margin: 0,
+        align: "justify", valign: "mid", fontSize: hasBoth ? 18 : bodyFontSize, fit: "shrink", paraSpaceAfter: 8,
+      });
+      const visualX = hasBoth ? 6.05 : 1.7;
+      const visualWidth = hasBoth ? 5.58 : 9.93;
+      const rowHeight = 4.75 / visuals.length;
+      visuals.forEach((block, i) => {
+        const { width, height, bytes, caption } = media.get(block);
+        const scale = Math.min(visualWidth / width, rowHeight * .95 / height);
+        page.addImage({ data: imageData(bytes), x: visualX + (visualWidth - width * scale) / 2,
+          y: 2 + i * rowHeight + (rowHeight - height * scale) / 2,
+          w: width * scale, h: height * scale, altText: block.alt || caption });
+      });
+    }
+    return deck.write({ outputType: "blob", compression: true });
+  }
   for (const block of usableContent(documentData, true)) {
     if (block.type === "heading") {
       if (sourcesLevel && block.level <= sourcesLevel) sourcesLevel = undefined;
