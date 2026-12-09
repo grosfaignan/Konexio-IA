@@ -739,7 +739,9 @@ document.addEventListener("alpine:init", () => {
 
     async init() {
       try {
-        const response = await fetch(new URL("catalog.json", document.baseURI));
+        const catalogUrl = new URL("catalog.json", document.baseURI);
+        catalogUrl.searchParams.set("_", Date.now().toString());
+        const response = await fetch(catalogUrl, { cache: "no-store" });
         if (!response.ok) throw new Error(`Le catalogue n’a pas pu être chargé (${response.status}).`);
         const entries = await response.json();
         if (!Array.isArray(entries)) throw new Error("Le catalogue JSON est invalide.");
@@ -831,5 +833,6 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 });
+
 
 
