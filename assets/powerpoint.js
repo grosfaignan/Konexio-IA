@@ -87,11 +87,13 @@ async function powerpointFor(documentData) {
     for (const entry of customSlides) {
       const page = slide(entry.title);
       const visuals = entry.content.filter(block => media.has(block));
-      const textBlocks = entry.content.filter(block => !media.has(block));
+      const linkBlocks = entry.content.filter(block => block.type === "link");
+      const textBlocks = entry.content.filter(block => !media.has(block) && block.type !== "link");
       const hasBoth = visuals.length && textBlocks.length;
+      const linksOnly = linkBlocks.length && !visuals.length && !textBlocks.length;
+      const bodyHeight = linkBlocks.length && !linksOnly ? 4 : 4.75;
       const text = textBlocks.map((block, index) => {
         const options = { breakLine: index < textBlocks.length - 1 };
-        if (block.type === "link") options.hyperlink = { url: block.url };
         if (block.type === "callout") options.bold = true;
         const value = block.type === "list"
           ? block.items.map((item, i) => (block.ordered ? (i + 1) + ". " : "• ") + item).join("\n")
@@ -99,12 +101,12 @@ async function powerpointFor(documentData) {
         return { text: value, options };
       });
       if (text.length) page.addText(text, {
-        x: 1.7, y: 2, w: hasBoth ? 4 : 9.93, h: 4.75, margin: 0,
+        x: 1.7, y: 2, w: hasBoth ? 4 : 9.93, h: bodyHeight, margin: 0,
         align: "justify", valign: "mid", fontSize: hasBoth ? 18 : bodyFontSize, fit: "shrink", paraSpaceAfter: 8,
       });
       const visualX = hasBoth ? 6.05 : 1.7;
       const visualWidth = hasBoth ? 5.58 : 9.93;
-      const rowHeight = 4.75 / visuals.length;
+      const rowHeight = bodyHeight / visuals.length;
       visuals.forEach((block, i) => {
         const { width, height, bytes, caption } = media.get(block);
         const scale = Math.min(visualWidth / width, rowHeight * .95 / height);
@@ -112,6 +114,15 @@ async function powerpointFor(documentData) {
           y: 2 + i * rowHeight + (rowHeight - height * scale) / 2,
           w: width * scale, h: height * scale, altText: block.alt || caption });
       });
+      if (linkBlocks.length) {
+        const y = linksOnly ? 2 : 2 + bodyHeight;
+        const height = (6.75 - y) / linkBlocks.length;
+        linkBlocks.forEach((block, index) => page.addText(block.text, {
+          x: 1.7, y: y + index * height, w: 9.93, h: height, margin: 0,
+          align: "left", valign: "mid", fontSize: Math.min(15, height * 28),
+          color: brand.blue, underline: true, hyperlink: { url: block.url }, fit: "shrink"
+        }));
+      }
     }
     return deck.write({ outputType: "blob", compression: true });
   }
