@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "metadata": {
-    "date": "2026-11-30",
+    "date": "2026-12-09",
     "statut": "Brouillon",
-    "version": "2.4",
+    "version": "3.0",
     "sources": [
       {
         "title": "[1] OpenAI — Bonnes pratiques pour formuler des prompts",
@@ -35,33 +35,19 @@
       }
     ]
   },
-  "title": "Prompt engineering : écrire des consignes claires pour l’IA",
-  "description": "Support de présentation pour expliquer les erreurs courantes, les bonnes pratiques et l’utilisation critique de Prompt Linter à des élèves du collège à la seconde.",
+  "title": "Améliorer les consignes données à une IA",
+  "description": "Support d’atelier pour apprendre à formuler, tester et améliorer des consignes destinées à une IA, avec Prompt Linter.",
   "category": "Intelligence artificielle",
-  "filename": "bien-formuler-ses-prompts",
+  "filename": "ameliorer-consignes-ia",
   "content": [
     {
       "type": "paragraph",
-      "text": "Support animateur — public : élèves du collège jusqu’à la seconde. Durée suggérée : 30 minutes. Le texte entre guillemets peut être dit à l’oral; les consignes d’activité guident l’animation."
+      "text": "Cette séance de 30 minutes vous apprend à améliorer les consignes données à une IA. Vous comparerez une demande ouverte avec une consigne technique ciblée, repérerez les erreurs fréquentes et testerez Prompt Linter sur un exemple fictif. À chaque étape, vous jugerez la réponse selon l’objectif du cours, puis vérifierez les informations importantes."
     },
     {
       "type": "heading",
       "level": 2,
-      "text": "Avant la séance : ce que les élèves doivent retenir"
-    },
-    {
-      "type": "list",
-      "items": [
-        "Un prompt est la consigne, la question et le contexte que l’on donne à un modèle d’IA.",
-        "Une demande précise aide le modèle à viser le bon résultat, sans garantir que sa réponse sera juste.",
-        "On peut améliorer un prompt en le testant, en repérant ce qui manque et en le corrigeant.",
-        "Prompt Linter aide à repérer des consignes vagues ou contradictoires; il ne note pas la vérité ni la qualité finale de la réponse."
-      ]
-    },
-    {
-      "type": "heading",
-      "level": 2,
-      "text": "Déroulé suggéré — tout le reste de la séance"
+      "text": "Déroulé de la séance — 30 minutes"
     },
     {
       "type": "table",
@@ -100,15 +86,19 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "1. Accroche : une consigne vague peut produire une réponse hors sujet"
+      "text": "1. Partir d’une demande ouverte"
     },
     {
       "type": "paragraph",
-      "text": "À dire : « Si je demande seulement “Parle-moi de l’IA”, est-ce que vous savez si je veux une définition, un exposé, des exemples, les risques ou l’histoire de l’IA ? Le modèle ne connaît pas mon intention. Il doit la deviner. »"
+      "text": "Un prompt est la consigne, la question et le contexte transmis à un modèle d’IA. Une demande ouverte laisse plusieurs intentions possibles : définition, exposé, exemples, risques ou histoire. Le modèle doit alors deviner ce que l’on attend."
     },
     {
       "type": "paragraph",
-      "text": "Expliquez que le prompt engineering, ou conception de prompts, consiste à préciser sa demande pour réduire les devinettes du modèle. Ce n’est pas une formule secrète : on décrit le travail attendu, on regarde le résultat et on ajuste. [1, 2]"
+      "text": "À dire : « Si je demande seulement “Parle-moi de l’IA”, savez-vous si je veux une définition, un exposé, des exemples, les risques ou l’histoire de l’IA ? Le modèle ne connaît pas mon intention. Il doit la deviner. »"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le prompt engineering, ou conception de prompts, consiste à préciser sa demande pour réduire ces devinettes. Ce n’est pas une formule secrète : on décrit le travail attendu, on regarde le résultat et on ajuste. [1, 2]"
     },
     {
       "type": "callout",
@@ -118,7 +108,7 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "2. Les erreurs à éviter"
+      "text": "2. Repérer les erreurs fréquentes"
     },
     {
       "type": "table",
@@ -183,7 +173,7 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "3. Les bonnes pratiques : répondre à six questions"
+      "text": "3. Construire une consigne adaptée"
     },
     {
       "type": "list",
@@ -203,7 +193,11 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "Exemple à commenter : préciser le contenu, pas seulement la forme"
+      "text": "4. Comparer les demandes et les résultats"
+    },
+    {
+      "type": "paragraph",
+      "text": "Les deux formulations ci-dessous n’ont pas le même objectif : la première ouvre le sujet; la seconde demande un cours technique centré sur un mécanisme précis."
     },
     {
       "type": "code",
@@ -221,7 +215,7 @@
     {
       "type": "heading",
       "level": 3,
-      "text": "Comparaison observée sur ChatGPT sans connexion"
+      "text": "Ce que montre le test sans connexion"
     },
     {
       "type": "paragraph",
@@ -230,7 +224,7 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "4. Utiliser les exemples avec soin"
+      "text": "5. Choisir les exemples avec soin"
     },
     {
       "type": "paragraph",
@@ -244,7 +238,7 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "5. Démonstration : analyser un prompt complexe avec Prompt Linter"
+      "text": "6. Relire un prompt avec Prompt Linter"
     },
     {
       "type": "paragraph",
@@ -266,7 +260,7 @@
     {
       "type": "heading",
       "level": 3,
-      "text": "Prompt complexe de démonstration"
+      "text": "Prompt d’exercice à analyser"
     },
     {
       "type": "code",
@@ -279,7 +273,7 @@
     {
       "type": "heading",
       "level": 3,
-      "text": "Ce que Prompt Linter fait et ne fait pas"
+      "text": "Ce que Prompt Linter vérifie — et ce qu’il ne vérifie pas"
     },
     {
       "type": "list",
@@ -291,13 +285,14 @@
       ]
     },
     {
-      "type": "paragraph",
+      "type": "callout",
+      "variant": "attention",
       "text": "Précaution de confidentialité : l’analyse du site envoie le prompt à son service et à son modèle d’évaluation. La documentation annonce une mise en cache du résultat pendant dix minutes. Utiliser uniquement des exemples fictifs en classe. L’outil limite les prompts à 12 000 caractères et à 20 demandes par minute et par adresse IP. [3]"
     },
     {
       "type": "heading",
       "level": 2,
-      "text": "6. Activité en binômes — améliorer sans chercher la note parfaite"
+      "text": "7. Activité en binômes — améliorer une consigne"
     },
     {
       "type": "paragraph",
@@ -319,16 +314,15 @@
     {
       "type": "heading",
       "level": 2,
-      "text": "7. Canevas réutilisable par les élèves"
+      "text": "8. Canevas à réutiliser et bilan"
+    },
+    {
+      "type": "paragraph",
+      "text": "Invitez les élèves à reprendre ce canevas pour une tâche complexe. Pour une question simple, une phrase claire peut suffire : les rubriques ne sont pas obligatoires à chaque demande."
     },
     {
       "type": "code",
       "text": "Contexte : [la situation et les informations utiles]\nTâche : [l’action précise]\nPublic : [à qui la réponse s’adresse]\nContenu attendu : [les idées ou étapes indispensables]\nFormat : [longueur, structure et ton]\nSi une information manque : [poser une question ou le signaler]\nLimites : [ce qu’il ne faut pas inventer ou faire]\n\nContenu à utiliser, s’il y en a un :\n[coller ici un texte fictif ou une source fournie]"
-    },
-    {
-      "type": "heading",
-      "level": 2,
-      "text": "À retenir"
     },
     {
       "type": "list",
@@ -348,41 +342,6 @@
     {
       "type": "paragraph",
       "text": "Les bonnes pratiques de clarté, de contexte, de format et d’itération s’appuient sur les guides d’OpenAI et d’Anthropic [1, 2]. Les limites du linter sont tirées de sa documentation [3]. Le cadre UNESCO place l’usage responsable, le jugement critique et la compréhension de l’IA parmi les compétences à développer chez les élèves [4]. Les références [5–7] soutiennent la note sur l’influence des exemples."
-    },
-    {
-      "type": "link",
-      "text": "[1] OpenAI — Bonnes pratiques pour formuler des prompts",
-      "url": "https://help.openai.com/en/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api"
-    },
-    {
-      "type": "link",
-      "text": "[2] Anthropic — Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
-    },
-    {
-      "type": "link",
-      "text": "[3] Prompt Linter — Documentation et limites",
-      "url": "https://prompt-linter.com/docs"
-    },
-    {
-      "type": "link",
-      "text": "[4] UNESCO — AI competency framework for students (2024)",
-      "url": "https://unesdoc.unesco.org/ark:/48223/pf0000391105"
-    },
-    {
-      "type": "link",
-      "text": "[5] Min et al. (2022), Rethinking the Role of Demonstrations: What Makes In-Context Learning Work? (EMNLP)",
-      "url": "https://aclanthology.org/2022.emnlp-main.759/"
-    },
-    {
-      "type": "link",
-      "text": "[6] Zhao et al. (2021), Calibrate Before Use: Improving Few-shot Performance of Language Models (ICML)",
-      "url": "https://proceedings.mlr.press/v139/zhao21c.html"
-    },
-    {
-      "type": "link",
-      "text": "[7] Margatina et al. (2023), Active Learning Principles for In-Context Learning with Large Language Models (Findings of EMNLP)",
-      "url": "https://aclanthology.org/2023.findings-emnlp.334/"
     }
   ]
 }
